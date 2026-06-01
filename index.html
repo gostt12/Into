@@ -1,0 +1,2739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>ChannelMart</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0d14;--bg2:#0f1320;--bg3:#151b2e;
+  --surface:#1a2236;--border:rgba(99,130,255,.13);--border2:rgba(99,130,255,.24);
+  --blue:#4f7cff;--blue-s:rgba(79,124,255,.15);
+  --cyan:#00d4ff;--gold:#ffc845;--gold-s:rgba(255,200,69,.15);
+  --green:#00e5a0;--green-s:rgba(0,229,160,.12);
+  --red:#ff4f6e;--red-s:rgba(255,79,110,.12);
+  --usdt:#26a17b;--usdt-s:rgba(38,161,123,.14);
+  --text:#e8ecf8;--text2:#8b95b8;--text3:#555f80;
+  --r:14px;--rs:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;opacity:.025;pointer-events:none;z-index:0;
+  background:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* HEADER */
+header{position:sticky;top:0;z-index:100;background:rgba(10,13,20,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:0 clamp(12px,3vw,40px);height:60px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.logo{display:flex;align-items:center;gap:9px;font-family:'Syne',sans-serif;font-weight:800;font-size:1.1rem;letter-spacing:-.02em;text-decoration:none;color:var(--text);flex-shrink:0}
+.logo-ico{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center}
+.logo span{color:var(--blue)}
+.hdr-r{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:5px;padding:7px 15px;border-radius:var(--rs);font-family:'DM Sans',sans-serif;font-size:.82rem;font-weight:500;cursor:pointer;transition:all .18s;border:none;white-space:nowrap}
+.btn-g{background:transparent;color:var(--text2);border:1px solid var(--border2)}
+.btn-g:hover{background:var(--blue-s);color:var(--text);border-color:var(--blue)}
+.btn-p{background:var(--blue);color:#fff}
+.btn-p:hover{background:#6b91ff;transform:translateY(-1px);box-shadow:0 6px 20px rgba(79,124,255,.35)}
+
+/* TG BANNER */
+.tg-banner{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;padding:10px clamp(12px,3vw,40px);background:linear-gradient(135deg,rgba(79,124,255,.09),rgba(0,212,255,.04));border-bottom:1px solid var(--border2)}
+.tg-left{display:flex;align-items:center;gap:10px}
+.tg-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;border:2px solid rgba(79,124,255,.4);flex-shrink:0;font-family:'Syne',sans-serif}
+.tg-nm{font-weight:600;font-size:.9rem;line-height:1.2}
+.tg-id{font-size:.7rem;color:var(--text3);margin-top:1px}
+.tg-badge{display:inline-flex;align-items:center;gap:4px;padding:3px 9px;border-radius:20px;font-size:.68rem;font-weight:700;letter-spacing:.04em;flex-shrink:0}
+.tg-badge.live{background:var(--blue-s);border:1px solid rgba(79,124,255,.3);color:var(--blue)}
+.tg-badge.guest{background:var(--gold-s);border:1px solid rgba(255,200,69,.3);color:var(--gold)}
+.tg-right{display:flex;align-items:center;gap:6px;font-size:.8rem;color:var(--text3)}
+.tg-right strong{font-family:'Syne',sans-serif;font-size:.95rem;color:var(--usdt)}
+
+/* WALLET BAR */
+.wbar{position:relative;z-index:1;background:var(--bg2);border-bottom:1px solid var(--border);padding:12px clamp(12px,3vw,40px)}
+.wbar-in{max-width:1440px;margin:0 auto;display:flex;align-items:stretch;gap:10px;flex-wrap:wrap}
+.wcard{flex:1;min-width:150px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:13px 16px;display:flex;align-items:center;gap:11px;position:relative;overflow:hidden;transition:border-color .2s}
+.wcard:hover{border-color:var(--border2)}
+.wcard::after{content:'';position:absolute;top:-18px;right:-18px;width:60px;height:60px;border-radius:50%;pointer-events:none}
+.wc-usdt{border-color:rgba(38,161,123,.25)}.wc-usdt::after{background:radial-gradient(rgba(38,161,123,.18),transparent)}
+.wc-escrow{border-color:rgba(255,200,69,.2)}.wc-escrow::after{background:radial-gradient(rgba(255,200,69,.12),transparent)}
+.wc-total::after{background:radial-gradient(rgba(79,124,255,.1),transparent)}
+.wcard-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+.wc-usdt .wcard-ico{background:rgba(38,161,123,.14)}
+.wc-escrow .wcard-ico{background:rgba(255,200,69,.1)}
+.wc-total .wcard-ico{background:var(--blue-s)}
+.wcard-lbl{font-size:.67rem;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:3px}
+.wcard-amt{font-family:'Syne',sans-serif;font-weight:700;font-size:1.15rem;line-height:1}
+.wcard-sub{font-size:.68rem;color:var(--text3);margin-top:3px}
+.wact{display:flex;align-items:center;gap:8px;flex-shrink:0;flex-wrap:wrap}
+.btn-dep{padding:9px 16px;border-radius:var(--rs);background:var(--usdt-s);border:1px solid rgba(38,161,123,.35);color:var(--usdt);font-size:.8rem;font-weight:600;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:5px}
+.btn-dep:hover{background:var(--usdt);color:#001a10}
+.btn-wdr{padding:9px 16px;border-radius:var(--rs);background:linear-gradient(135deg,var(--green),#00b07a);color:#001a10;font-size:.8rem;font-weight:700;border:none;cursor:pointer;transition:all .2s;font-family:'DM Sans',sans-serif;display:inline-flex;align-items:center;gap:5px}
+.btn-wdr:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 16px rgba(0,229,160,.35)}
+.btn-wdr:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;box-shadow:none;transform:none}
+
+/* ESCROW STRIP */
+.es-strip{display:none;position:relative;z-index:1;padding:12px clamp(12px,3vw,40px) 0;max-width:1440px;margin:0 auto}
+.es-strip.on{display:block}
+.es-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.es-ttl{font-family:'Syne',sans-serif;font-weight:700;font-size:.86rem;display:flex;align-items:center;gap:6px}
+.es-badge{background:var(--gold-s);border:1px solid rgba(255,200,69,.28);color:var(--gold);padding:1px 7px;border-radius:20px;font-size:.68rem;font-weight:700}
+.es-list{display:flex;flex-direction:column;gap:6px;margin-bottom:4px}
+.es-row{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid rgba(255,200,69,.15);border-radius:var(--rs);padding:10px 13px}
+.es-ico{font-size:17px;flex-shrink:0}
+.es-inf{flex:1;min-width:0}
+.es-nm{font-size:.83rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.es-meta{font-size:.68rem;color:var(--text3);margin-top:1px}
+.es-time{font-family:'Syne',sans-serif;font-weight:700;font-size:.8rem;color:var(--gold);text-align:right;flex-shrink:0}
+.es-time small{display:block;font-size:.6rem;color:var(--text3);font-weight:400}
+
+/* HERO */
+.hero{position:relative;z-index:1;padding:clamp(36px,6vw,80px) clamp(12px,3vw,40px) 0;text-align:center;overflow:hidden}
+.hero-glow{position:absolute;top:-60px;left:50%;transform:translateX(-50%);width:600px;height:360px;background:radial-gradient(ellipse,rgba(79,124,255,.17) 0%,transparent 70%);pointer-events:none}
+.hero h1{font-family:'Syne',sans-serif;font-weight:800;font-size:clamp(1.9rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.03em;margin-bottom:12px}
+.hero h1 em{font-style:normal;color:var(--cyan)}
+.hero p{font-size:clamp(.9rem,2vw,1.05rem);color:var(--text2);max-width:460px;margin:0 auto 26px;line-height:1.6}
+.stats-row{display:flex;justify-content:center;gap:clamp(20px,4vw,56px);flex-wrap:wrap;padding:22px 0 34px}
+.stat-num{font-family:'Syne',sans-serif;font-weight:700;font-size:1.5rem;display:block}
+.stat-lbl{font-size:.74rem;color:var(--text3);letter-spacing:.05em;text-transform:uppercase}
+
+/* PAGE */
+.page{position:relative;z-index:1;display:grid;grid-template-columns:250px 1fr;gap:22px;padding:0 clamp(12px,3vw,40px) 60px;max-width:1440px;margin:0 auto;align-items:start}
+
+/* SIDEBAR */
+.sidebar{position:sticky;top:74px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;display:flex;flex-direction:column;gap:22px}
+.sb-h3{font-family:'Syne',sans-serif;font-weight:600;font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text3);margin-bottom:10px}
+.cat-list{display:flex;flex-direction:column;gap:3px}
+.cat-btn{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;border-radius:var(--rs);background:transparent;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.86rem;color:var(--text2);transition:all .16s;text-align:left;width:100%}
+.cat-btn:hover{background:var(--blue-s);color:var(--text)}
+.cat-btn.active{background:var(--blue-s);color:var(--blue);font-weight:600}
+.cat-cnt{font-size:.72rem;background:var(--bg3);color:var(--text3);padding:2px 6px;border-radius:20px}
+.cat-btn.active .cat-cnt{background:rgba(79,124,255,.22);color:var(--blue)}
+.rng-labels{display:flex;justify-content:space-between;font-size:.78rem;color:var(--text2)}
+.rng-track{position:relative;height:4px;background:var(--bg3);border-radius:2px;margin:8px 0 4px}
+.rng-fill{position:absolute;height:100%;background:linear-gradient(90deg,var(--blue),var(--cyan));border-radius:2px;pointer-events:none}
+input[type=range]{position:absolute;width:100%;height:4px;-webkit-appearance:none;appearance:none;background:transparent;top:0;left:0;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--blue);border:2px solid var(--bg2);cursor:pointer;box-shadow:0 0 0 3px rgba(79,124,255,.22)}
+.sub-opts{display:flex;flex-direction:column;gap:5px}
+.sub-opt{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:.86rem;color:var(--text2)}
+.sub-opt input{display:none}
+.rdot{width:15px;height:15px;border-radius:50%;border:2px solid var(--border2);transition:all .14s;display:grid;place-items:center}
+.sub-opt input:checked+.rdot{border-color:var(--blue);background:var(--blue);box-shadow:0 0 0 3px rgba(79,124,255,.22)}
+.sub-opt input:checked+.rdot::after{content:'';width:4px;height:4px;border-radius:50%;background:#fff}
+.sort-sel{width:100%;padding:8px 11px;border-radius:var(--rs);background:var(--bg3);border:1px solid var(--border);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.86rem;cursor:pointer;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b95b8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center}
+.clr-btn{width:100%;padding:8px;border-radius:var(--rs);background:transparent;border:1px dashed var(--border2);color:var(--text3);font-family:'DM Sans',sans-serif;font-size:.8rem;cursor:pointer;transition:all .16s}
+.clr-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* MAIN */
+.main{min-width:0}
+.toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.res-cnt{font-size:.86rem;color:var(--text2)}
+.res-cnt strong{color:var(--text);font-weight:500}
+.s-box{position:relative;flex:1;max-width:320px}
+.s-box input{width:100%;padding:8px 11px 8px 36px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.86rem;transition:border-color .16s}
+.s-box input:focus{outline:none;border-color:var(--blue)}
+.s-box input::placeholder{color:var(--text3)}
+.s-ico{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:var(--text3);font-size:13px}
+.vtgl{display:flex;gap:3px}
+.vbtn{width:32px;height:32px;display:grid;place-items:center;border-radius:var(--rs);border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text3);transition:all .14s}
+.vbtn.on{background:var(--blue-s);color:var(--blue);border-color:var(--blue)}
+.af{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+.ftag{display:flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;background:var(--blue-s);border:1px solid rgba(79,124,255,.28);font-size:.76rem;color:var(--blue)}
+.ftag button{background:none;border:none;color:var(--blue);cursor:pointer;font-size:11px}
+
+/* GRID */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:14px;transition:opacity .2s}
+.grid.lv{grid-template-columns:1fr}
+.grid.flt{opacity:.4}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:18px;position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s,border-color .2s;cursor:pointer;animation:ci .32s ease both}
+@keyframes ci{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.card:hover{transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,.42);border-color:var(--border2)}
+.card.bst{border-color:rgba(255,200,69,.32);background:linear-gradient(160deg,rgba(255,200,69,.04) 0%,var(--surface) 50%)}
+.card.bst:hover{box-shadow:0 14px 36px rgba(255,200,69,.12)}
+.card::before{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.03),transparent);transition:left .5s;pointer-events:none}
+.card:hover::before{left:150%}
+.c-hdr{display:flex;align-items:flex-start;gap:11px;margin-bottom:12px}
+.c-av{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;font-size:21px;flex-shrink:0;position:relative}
+.c-av .vf{position:absolute;bottom:-3px;right:-3px;width:15px;height:15px;border-radius:50%;background:var(--blue);border:2px solid var(--surface);display:grid;place-items:center;font-size:7px;color:#fff}
+.c-ttl{flex:1;min-width:0}
+.c-nm{font-family:'Syne',sans-serif;font-weight:600;font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-bottom:2px}
+.c-hn{font-size:.75rem;color:var(--text3);display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.bst-badge{display:flex;align-items:center;gap:4px;padding:3px 8px;border-radius:20px;background:linear-gradient(135deg,rgba(255,200,69,.2),rgba(255,160,50,.14));border:1px solid rgba(255,200,69,.32);font-size:.67rem;font-weight:700;color:var(--gold);letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;animation:bp 2.5s ease-in-out infinite}
+@keyframes bp{0%,100%{box-shadow:0 0 0 0 rgba(255,200,69,0)}50%{box-shadow:0 0 10px 2px rgba(255,200,69,.18)}}
+.live-badge{display:inline-flex;align-items:center;gap:3px;font-size:.66rem;color:var(--green);background:var(--green-s);border:1px solid rgba(0,229,160,.18);padding:2px 6px;border-radius:20px}
+.ldot{width:4px;height:4px;border-radius:50%;background:var(--green);animation:lp 1.4s ease-in-out infinite}
+@keyframes lp{0%,100%{opacity:1}50%{opacity:.3}}
+.c-desc{font-size:.78rem;color:var(--text3);line-height:1.5;margin-bottom:11px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-meta{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.mi{display:flex;flex-direction:column;gap:1px}
+.ml{font-size:.68rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.mv{font-size:.88rem;font-weight:500}
+.mv.up{color:var(--green)}.mv.dn{color:var(--red)}
+.er-bar{margin-bottom:12px}
+.er-lbl{display:flex;justify-content:space-between;font-size:.68rem;margin-bottom:4px;color:var(--text3)}
+.er-track{height:3px;background:var(--bg3);border-radius:2px}
+.er-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--blue),var(--cyan))}
+.c-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.tag{padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:500;background:var(--bg3);color:var(--text3);border:1px solid var(--border)}
+.c-foot{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--border);padding-top:13px;gap:7px}
+.c-price{font-family:'Syne',sans-serif;font-weight:700;font-size:1.18rem}
+.price-u{font-size:.68rem;color:var(--text3)}
+.buy-btn{padding:7px 16px;border-radius:var(--rs);background:var(--blue);color:#fff;border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;transition:all .16s}
+.buy-btn:hover{background:#6b91ff;transform:translateY(-1px);box-shadow:0 5px 18px rgba(79,124,255,.4)}
+.card.bst .buy-btn{background:linear-gradient(135deg,var(--gold),#ff9c30);color:#1a0e00}
+.card.bst .buy-btn:hover{box-shadow:0 5px 18px rgba(255,200,69,.4)}
+
+/* LIST VIEW */
+.grid.lv .card{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;padding:14px 18px}
+.grid.lv .c-hdr{margin-bottom:0}
+.grid.lv .c-meta{grid-template-columns:repeat(4,1fr);margin-bottom:0}
+.grid.lv .er-bar,.grid.lv .c-tags,.grid.lv .c-desc{display:none}
+.grid.lv .c-foot{border-top:none;padding-top:0}
+
+/* EMPTY */
+.empty{grid-column:1/-1;text-align:center;padding:70px 20px}
+.empty .ei{font-size:44px;margin-bottom:14px}
+.empty h3{font-family:'Syne',sans-serif;font-weight:600;margin-bottom:6px}
+.empty p{color:var(--text3);font-size:.87rem}
+
+/* MOBILE */
+.mob-flt{display:none;align-items:center;gap:7px;padding:8px 14px;border-radius:var(--rs);background:var(--surface);border:1px solid var(--border);color:var(--text2);font-family:'DM Sans',sans-serif;font-size:.86rem;cursor:pointer}
+.sb-ov{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200}
+
+/* MODAL BASE */
+.modal-bd{display:none;position:fixed;inset:0;background:rgba(5,8,18,.88);backdrop-filter:blur(10px);z-index:300;overflow-y:auto}
+.modal-bd.open{display:flex;align-items:flex-start;justify-content:center;padding:28px 14px 56px;animation:fdi .2s ease}
+@keyframes fdi{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--border2);border-radius:18px;width:100%;max-width:600px;box-shadow:0 28px 70px rgba(0,0,0,.6);animation:sui .24s ease;overflow:hidden}
+@keyframes sui{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+.m-hdr{display:flex;align-items:center;justify-content:space-between;padding:20px 22px 18px;border-bottom:1px solid var(--border)}
+.m-ttl{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem}
+.m-ttl span{color:var(--blue)}
+.m-cls{width:30px;height:30px;border-radius:7px;border:1px solid var(--border);background:transparent;color:var(--text3);cursor:pointer;font-size:15px;display:grid;place-items:center;transition:all .14s}
+.m-cls:hover{background:var(--red-s);color:var(--red);border-color:var(--red)}
+.steps-bar{display:flex;align-items:center;padding:18px 22px 0}
+.si{display:flex;align-items:center;gap:7px;flex:1;position:relative}
+.si:not(:last-child)::after{content:'';position:absolute;right:0;top:13px;width:calc(100% - 96px);height:1px;background:var(--border)}
+.si.done::after{background:var(--blue)}
+.sdot{width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);display:grid;place-items:center;font-size:.7rem;font-weight:600;color:var(--text3);transition:all .22s;background:var(--bg3);flex-shrink:0;z-index:1}
+.si.active .sdot{border-color:var(--blue);color:var(--blue);background:var(--blue-s)}
+.si.done .sdot{border-color:var(--blue);background:var(--blue);color:#fff}
+.slbl{font-size:.72rem;color:var(--text3);white-space:nowrap}
+.si.active .slbl{color:var(--text2)}.si.done .slbl{color:var(--blue)}
+.m-body{padding:22px}
+.fpanel{display:none}
+.fpanel.active{display:block;animation:pi .18s ease}
+@keyframes pi{from{opacity:0;transform:translateX(7px)}to{opacity:1;transform:translateX(0)}}
+.fg{margin-bottom:16px}
+.flbl{display:block;font-size:.78rem;font-weight:500;color:var(--text2);margin-bottom:6px;letter-spacing:.02em}
+.flbl .rq{color:var(--red);margin-left:2px}
+.finp,.fsel,.ftxt{width:100%;padding:9px 13px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:'DM Sans',sans-serif;font-size:.88rem;transition:border-color .16s,box-shadow .16s}
+.finp:focus,.fsel:focus,.ftxt:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 3px rgba(79,124,255,.11)}
+.finp::placeholder,.ftxt::placeholder{color:var(--text3)}
+.ftxt{resize:vertical;min-height:78px}
+.fsel{appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='none'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%238b95b8' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 11px center;cursor:pointer}
+.fhint{font-size:.72rem;color:var(--text3);margin-top:4px;line-height:1.4}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ferr{font-size:.72rem;color:var(--red);margin-top:3px;display:none}
+.lk-row{display:flex;gap:7px}
+.lk-row .finp{flex:1}
+.lk-btn{padding:9px 14px;border-radius:var(--rs);background:var(--blue);color:#fff;border:none;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .16s;display:flex;align-items:center;gap:6px;min-width:100px;justify-content:center}
+.lk-btn:hover{background:#6b91ff}
+.lk-btn:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed}
+.spin{display:none;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite}
+.lk-btn.ld .spin{display:block}.lk-btn.ld .btxt{display:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+.ch-prev{display:none;background:var(--bg2);border:1px solid var(--border2);border-radius:var(--r);padding:14px;margin-top:12px;gap:12px}
+.ch-prev.on{display:flex;animation:pi .2s ease}
+.pv-av{width:48px;height:48px;border-radius:13px;display:grid;place-items:center;font-size:24px;flex-shrink:0;background:linear-gradient(135deg,#1a2a4a,#0d1b30)}
+.pv-nm{font-family:'Syne',sans-serif;font-weight:700;font-size:.96rem;margin-bottom:2px}
+.pv-un{font-size:.75rem;color:var(--text3);margin-bottom:5px}
+.pv-desc{font-size:.77rem;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pv-stats{display:flex;gap:14px;margin-top:7px;flex-wrap:wrap}
+.pv-sv{font-family:'Syne',sans-serif;font-weight:600;font-size:.88rem}
+.pv-sl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+.chip{display:inline-flex;align-items:center;gap:3px;font-size:.68rem;padding:2px 7px;border-radius:20px;margin-bottom:4px}
+.chip-b{color:var(--blue);background:var(--blue-s);border:1px solid rgba(79,124,255,.22)}
+.chip-g{color:var(--gold);background:var(--gold-s);border:1px solid rgba(255,200,69,.22)}
+.api-st{display:none;align-items:center;gap:7px;padding:9px 11px;border-radius:var(--rs);font-size:.8rem;margin-top:9px;line-height:1.4}
+.api-st.on{display:flex}
+.api-st.ok{background:var(--green-s);color:var(--green);border:1px solid rgba(0,229,160,.18)}
+.api-st.er{background:var(--red-s);color:var(--red);border:1px solid rgba(255,79,110,.18)}
+.api-st.inf{background:var(--blue-s);color:var(--blue);border:1px solid rgba(79,124,255,.18)}
+.api-st.wn{background:var(--gold-s);color:var(--gold);border:1px solid rgba(255,200,69,.18)}
+.div-or{display:flex;align-items:center;gap:9px;margin:14px 0;color:var(--text3);font-size:.76rem}
+.div-or::before,.div-or::after{content:'';flex:1;height:1px;background:var(--border)}
+.man-tgl{display:flex;align-items:center;gap:7px;padding:9px 13px;border-radius:var(--rs);background:var(--bg3);border:1px solid rgba(79,124,255,.3);cursor:pointer;font-size:.81rem;color:var(--text);transition:all .14s;width:100%;font-family:'DM Sans',sans-serif}
+.man-tgl:hover{background:var(--blue-s)}
+.man-sec{display:none;margin-top:10px;border:1px solid rgba(79,124,255,.18);border-radius:var(--rs);padding:13px;background:var(--bg2)}
+.man-sec.on{display:block;animation:pi .2s ease}
+.p-wrap{position:relative}
+.p-wrap .cur{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--text2);font-weight:500}
+.p-wrap .finp{padding-left:26px}
+.p-presets{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px}
+.pp{padding:4px 12px;border-radius:20px;font-size:.76rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text3);transition:all .14s}
+.pp:hover,.pp.on{background:var(--blue-s);color:var(--blue);border-color:rgba(79,124,255,.32)}
+.bst-row{display:flex;align-items:center;justify-content:space-between;padding:13px;background:var(--gold-s);border:1px solid rgba(255,200,69,.22);border-radius:var(--rs)}
+.bst-lbl{font-weight:600;font-size:.86rem;color:var(--gold)}
+.bst-sub{font-size:.72rem;color:var(--text3);margin-top:2px}
+.tgl{position:relative;width:40px;height:22px;cursor:pointer;flex-shrink:0}
+.tgl input{display:none}
+.tgl-track{width:100%;height:100%;background:var(--bg3);border-radius:11px;transition:background .18s;border:1px solid var(--border)}
+.tgl-thumb{position:absolute;top:3px;left:3px;width:14px;height:14px;border-radius:50%;background:var(--text3);transition:transform .18s,background .18s}
+.tgl input:checked~.tgl-track{background:rgba(255,200,69,.28);border-color:rgba(255,200,69,.48)}
+.tgl input:checked~.tgl-thumb{transform:translateX(18px);background:var(--gold)}
+.cmt-opts{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:12px}
+.cmt-opt{flex:1;min-width:100px}
+.cmt-opt input{display:none}
+.cmt-opt label{display:flex;align-items:center;justify-content:center;gap:5px;padding:8px;border-radius:var(--rs);border:1px solid var(--border);background:var(--bg3);color:var(--text3);cursor:pointer;font-size:.8rem;transition:all .14s}
+.cmt-opt input:checked+label{border-color:var(--blue);background:var(--blue-s);color:var(--blue)}
+.sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.si-cell{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:11px 13px}
+.si-lbl{font-size:.67rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.si-val{font-size:.88rem;font-weight:500;word-break:break-all}
+.si-val.big{font-family:'Syne',sans-serif;font-weight:700;font-size:1.25rem;color:var(--green)}
+.conf-ban{background:linear-gradient(135deg,rgba(79,124,255,.09),rgba(0,212,255,.05));border:1px solid var(--border2);border-radius:var(--rs);padding:13px;margin-bottom:16px;font-size:.81rem;color:var(--text2);line-height:1.5}
+.conf-ban strong{color:var(--text)}
+.suc-sc{text-align:center;padding:14px 0 6px}
+.suc-ico{font-size:48px;margin-bottom:14px;animation:bi .5s ease}
+@keyframes bi{0%{transform:scale(.5);opacity:0}70%{transform:scale(1.1)}100%{transform:scale(1);opacity:1}}
+.suc-sc h2{font-family:'Syne',sans-serif;font-weight:700;font-size:1.35rem;margin-bottom:7px}
+.suc-sc p{color:var(--text2);font-size:.88rem;max-width:300px;margin:0 auto 16px;line-height:1.6}
+.lid{display:inline-block;font-family:monospace;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:5px 13px;font-size:.8rem;color:var(--cyan);margin-bottom:18px}
+.m-foot{display:flex;align-items:center;justify-content:space-between;padding:14px 22px;border-top:1px solid var(--border);gap:10px}
+.steps-note{font-size:.76rem;color:var(--text3)}
+.mnav{display:flex;gap:8px}
+.btn-bk{background:transparent;border:1px solid var(--border2);color:var(--text2)}
+.btn-bk:hover{background:var(--blue-s);color:var(--text)}
+.btn-nx{background:var(--blue);color:#fff;border:none}
+.btn-nx:hover{background:#6b91ff}
+.btn-nx:disabled{background:var(--bg3)!important;color:var(--text3)!important;cursor:not-allowed;transform:none!important;box-shadow:none!important}
+.btn-sub{background:linear-gradient(135deg,var(--green),#00b07a)!important;color:#001a10!important;font-weight:700!important}
+.btn-sub:hover{box-shadow:0 5px 18px rgba(0,229,160,.32)!important;transform:translateY(-1px)!important}
+
+/* BUY MODAL */
+.bm-ch{display:flex;align-items:center;gap:11px;padding:16px 20px;background:linear-gradient(135deg,rgba(79,124,255,.07),rgba(0,212,255,.03));border-bottom:1px solid var(--border)}
+.bm-av{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;flex-shrink:0}
+.bm-nm{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:2px}
+.bm-hn{font-size:.74rem;color:var(--text3)}
+.bm-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:14px 20px 0}
+.bm-cell{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:9px 12px}
+.bm-cl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.bm-cv{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem}
+.bm-cv.gr{color:var(--green)}.bm-cv.go{color:var(--gold)}.bm-cv.bl{color:var(--blue)}
+.bm-body{padding:14px 20px 20px}
+.bm-tl{display:flex;flex-direction:column;gap:0;margin-bottom:14px}
+.bm-step{display:flex;gap:10px;position:relative}
+.bm-step:not(:last-child)::after{content:'';position:absolute;left:13px;top:28px;width:2px;height:calc(100% + 2px);background:var(--border)}
+.bm-dot{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:11px;flex-shrink:0;z-index:1}
+.bm-dot.dn{background:var(--green-s);border:2px solid rgba(0,229,160,.38)}
+.bm-dot.pd{background:var(--gold-s);border:2px solid rgba(255,200,69,.38)}
+.bm-dot.ft{background:var(--bg3);border:2px solid var(--border)}
+.bm-sb{padding-bottom:12px}
+.bm-st{font-weight:600;font-size:.84rem;margin-bottom:1px}
+.bm-ss{font-size:.72rem;color:var(--text3);line-height:1.4}
+.bm-warn{background:var(--gold-s);border:1px solid rgba(255,200,69,.2);border-radius:var(--rs);padding:10px 12px;font-size:.76rem;color:var(--gold);line-height:1.5;margin-bottom:12px}
+.bm-balrow{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px;margin-bottom:14px}
+.bm-bi{display:flex;flex-direction:column;gap:1px}
+.bm-bl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.05em}
+.bm-bv{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem}
+.bm-st2{padding:2px 9px;border-radius:20px;font-size:.72rem;font-weight:600}
+.bm-st2.ok{background:var(--green-s);color:var(--green)}
+.bm-st2.lw{background:var(--red-s);color:var(--red)}
+.btn-lock{width:100%;padding:12px;border-radius:var(--rs);background:linear-gradient(135deg,var(--blue),#3d6bff);color:#fff;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.97rem;cursor:pointer;transition:all .18s}
+.btn-lock:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 7px 24px rgba(79,124,255,.42)}
+.btn-lock:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none}
+
+/* WITHDRAW MODAL */
+.wd-body{padding:18px 20px 20px}
+.day-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 11px;border-radius:20px;font-size:.76rem;font-weight:700;margin-bottom:12px}
+.dp-open{background:var(--green-s);border:1px solid rgba(0,229,160,.22);color:var(--green)}
+.dp-lock{background:var(--red-s);border:1px solid rgba(255,79,110,.22);color:var(--red)}
+.wd-lkd{text-align:center;padding:10px 0 4px}
+.wd-li{font-size:40px;margin-bottom:10px}
+.wd-lkd h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:6px}
+.wd-lkd p{font-size:.82rem;color:var(--text3);line-height:1.5;max-width:270px;margin:0 auto}
+.wd-next{display:inline-block;margin-top:9px;padding:3px 11px;border-radius:20px;background:var(--blue-s);color:var(--blue);font-size:.74rem;font-weight:500}
+.wd-lbar{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:12px;margin-bottom:12px}
+.wd-lh{display:flex;justify-content:space-between;font-size:.74rem;color:var(--text3);margin-bottom:6px}
+.wd-tr{height:5px;background:var(--bg2);border-radius:3px}
+.wd-fl{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .4s}
+.wd-brow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:12px}
+.wd-bc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:9px 12px}
+.wd-bl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.wd-bv{font-family:'Syne',sans-serif;font-weight:700;font-size:.92rem}
+.wd-iw{position:relative;margin-bottom:9px}
+.wd-iw .cur{position:absolute;left:12px;top:50%;transform:translateY(-50%);font-weight:600;font-size:.97rem;color:var(--text2)}
+.wd-inp{width:100%;padding:12px 12px 12px 28px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;transition:border-color .16s}
+.wd-inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,229,160,.1)}
+.wd-pre{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wp{padding:4px 11px;border-radius:20px;font-size:.74rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text3);transition:all .14s}
+.wp:hover,.wp.on{background:var(--green-s);color:var(--green);border-color:rgba(0,229,160,.32)}
+.wd-err{font-size:.77rem;color:var(--red);margin-bottom:9px;display:none}
+.btn-cwd{width:100%;padding:12px;border-radius:var(--rs);background:linear-gradient(135deg,var(--green),#00b07a);color:#001a10;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.97rem;cursor:pointer;transition:all .18s}
+.btn-cwd:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,160,.38)}
+.btn-cwd:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none}
+
+@media(max-width:900px){
+  .page{grid-template-columns:1fr}
+  .sidebar{position:fixed;left:-290px;top:0;height:100vh;overflow-y:auto;z-index:210;border-radius:0;border-left:none;width:270px;transition:left .24s}
+  .sidebar.open{left:0}
+  .sb-ov.open{display:block}
+  .mob-flt{display:flex}
+  .frow{grid-template-columns:1fr}
+  .sum-grid{grid-template-columns:1fr}
+  .wbar-in{flex-direction:column}
+  .wcard{min-width:unset}
+}
+@media(max-width:600px){
+  .hero h1{font-size:1.75rem}
+  .grid{grid-template-columns:1fr}
+  .toolbar{flex-direction:column;align-items:stretch}
+  .s-box{max-width:100%}
+  .hdr-r .btn-g:first-child{display:none}
+  .si .slbl{display:none}
+  .si:not(:last-child)::after{width:calc(100% - 46px)}
+  .tg-banner{flex-direction:column;align-items:flex-start}
+  .wact{width:100%}
+  .btn-dep,.btn-wdr{flex:1;justify-content:center}
+  .bm-grid{grid-template-columns:1fr 1fr}
+}
+
+/* ══════════════════════════════════════════════════════
+   HAMBURGER BUTTON
+══════════════════════════════════════════════════════ */
+.ham-btn{width:38px;height:38px;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:0;transition:all .2s;flex-shrink:0}
+.ham-btn:hover{background:var(--blue-s);border-color:var(--blue)}
+.ham-btn span{display:block;width:16px;height:2px;background:var(--text2);border-radius:1px;transition:all .2s}
+.ham-btn:hover span{background:var(--blue)}
+
+/* ══════════════════════════════════════════════════════
+   NOTIFICATION BUTTON
+══════════════════════════════════════════════════════ */
+.notif-btn{width:38px;height:38px;background:transparent;border:1px solid var(--border2);border-radius:var(--rs);cursor:pointer;display:grid;place-items:center;position:relative;transition:all .2s;color:var(--text2);flex-shrink:0}
+.notif-btn:hover{background:var(--blue-s);border-color:var(--blue);color:var(--blue)}
+.notif-dot{position:absolute;top:7px;right:7px;width:7px;height:7px;border-radius:50%;background:var(--red);border:2px solid var(--bg);display:none;animation:notifPop .3s ease}
+@keyframes notifPop{from{transform:scale(0)}to{transform:scale(1)}}
+
+/* ══════════════════════════════════════════════════════
+   NAV OVERLAY
+══════════════════════════════════════════════════════ */
+.nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0);z-index:490;backdrop-filter:blur(0);transition:background .28s,backdrop-filter .28s}
+.nav-overlay.open{display:block;background:rgba(5,8,18,.7);backdrop-filter:blur(4px)}
+
+/* ══════════════════════════════════════════════════════
+   NAV DRAWER
+══════════════════════════════════════════════════════ */
+.nav-drawer{
+  position:fixed;top:0;left:-340px;width:320px;height:100vh;
+  background:var(--bg2);border-right:1px solid var(--border2);
+  z-index:500;display:flex;flex-direction:column;
+  transition:left .28s cubic-bezier(.4,0,.2,1);
+  overflow:hidden;
+}
+.nav-drawer.open{left:0;box-shadow:4px 0 40px rgba(0,0,0,.5)}
+
+/* Drawer Header */
+.nd-head{display:flex;align-items:center;justify-content:space-between;padding:16px 18px;border-bottom:1px solid var(--border);flex-shrink:0}
+.nd-brand{display:flex;align-items:center;gap:9px;font-family:'Syne',sans-serif;font-weight:800;font-size:1.05rem;letter-spacing:-.02em;color:var(--text)}
+.nd-brand b{color:var(--blue)}
+.nd-logo{width:28px;height:28px;border-radius:8px;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;flex-shrink:0}
+.nd-cls{width:30px;height:30px;background:transparent;border:1px solid var(--border);border-radius:7px;cursor:pointer;display:grid;place-items:center;color:var(--text3);transition:all .15s}
+.nd-cls:hover{background:var(--red-s);color:var(--red);border-color:var(--red)}
+
+/* User Card */
+.nd-user{display:flex;align-items:center;gap:10px;padding:14px 18px;background:linear-gradient(135deg,rgba(79,124,255,.08),rgba(0,212,255,.03));border-bottom:1px solid var(--border);flex-shrink:0}
+.nd-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--cyan));display:grid;place-items:center;font-size:15px;font-weight:800;color:#fff;border:2px solid rgba(79,124,255,.4);flex-shrink:0;font-family:'Syne',sans-serif}
+.nd-info{flex:1;min-width:0}
+.nd-nm{font-weight:600;font-size:.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-id{font-size:.68rem;color:var(--text3);margin-top:1px}
+.nd-mode-pill{padding:3px 9px;border-radius:20px;font-size:.67rem;font-weight:700;letter-spacing:.04em;background:var(--blue-s);border:1px solid rgba(79,124,255,.3);color:var(--blue);flex-shrink:0;text-transform:uppercase}
+.nd-mode-pill.seller{background:var(--gold-s);border-color:rgba(255,200,69,.3);color:var(--gold)}
+
+/* Tabs */
+.nd-tabs{display:flex;gap:3px;padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0;background:var(--bg)}
+.nd-tab{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 4px;border-radius:var(--rs);border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.75rem;font-weight:500;color:var(--text3);transition:all .16s;position:relative}
+.nd-tab:hover{background:var(--blue-s);color:var(--text2)}
+.nd-tab.active{background:var(--blue-s);color:var(--blue);font-weight:600}
+.nd-ntab-badge{position:absolute;top:4px;right:4px;width:7px;height:7px;border-radius:50%;background:var(--red);border:1.5px solid var(--bg)}
+
+/* Tab Content */
+.nd-content{display:none;flex:1;overflow-y:auto;padding:14px 16px}
+.nd-content.active{display:flex;flex-direction:column}
+.nd-content::-webkit-scrollbar{width:4px}
+.nd-content::-webkit-scrollbar-track{background:transparent}
+.nd-content::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+.nd-section-lbl{font-size:.67rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text3);font-weight:600;margin-bottom:8px;padding:0 2px}
+
+/* Nav List */
+.nd-nav-list{display:flex;flex-direction:column;gap:2px}
+.nd-nav-item{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:var(--rs);border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.84rem;color:var(--text2);transition:all .15s;text-align:left;width:100%}
+.nd-nav-item:hover{background:var(--blue-s);color:var(--text)}
+.nd-nav-item.active{background:var(--blue-s);color:var(--blue);font-weight:600}
+
+/* Category Quick Filters */
+.nd-cats{display:flex;flex-direction:column;gap:2px}
+.nd-cat{display:flex;align-items:center;gap:8px;padding:8px 11px;border-radius:var(--rs);border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--text3);transition:all .15s;text-align:left;width:100%}
+.nd-cat:hover{background:var(--surface);color:var(--text)}
+
+/* Wallet Section */
+.nd-wallet-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nd-wc{border-radius:var(--rs);padding:12px;border:1px solid var(--border);position:relative;overflow:hidden}
+.nd-wc::after{content:'';position:absolute;top:-12px;right:-12px;width:40px;height:40px;border-radius:50%;pointer-events:none}
+.nd-wc-usdt{background:rgba(38,161,123,.07);border-color:rgba(38,161,123,.22)}.nd-wc-usdt::after{background:radial-gradient(rgba(38,161,123,.2),transparent)}
+.nd-wc-esc{background:rgba(255,200,69,.06);border-color:rgba(255,200,69,.18)}.nd-wc-esc::after{background:radial-gradient(rgba(255,200,69,.15),transparent)}
+.nd-wc-lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:4px}
+.nd-wc-amt{font-family:'Syne',sans-serif;font-weight:700;font-size:1.05rem;color:var(--usdt)}
+.nd-wc-esc .nd-wc-amt{color:var(--gold)}
+.nd-wc-sub{font-size:.63rem;color:var(--text3);margin-top:2px}
+
+.nd-wallet-actions{display:flex;flex-direction:column;gap:6px}
+.nd-action-btn{display:flex;align-items:center;gap:8px;padding:11px 13px;border-radius:var(--rs);border:none;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.83rem;font-weight:600;transition:all .18s;width:100%}
+.nd-action-dep{background:rgba(38,161,123,.12);color:var(--usdt);border:1px solid rgba(38,161,123,.3)}
+.nd-action-dep:hover{background:var(--usdt);color:#001a10}
+.nd-action-wdr{background:linear-gradient(135deg,rgba(0,229,160,.12),rgba(0,176,122,.1));color:var(--green);border:1px solid rgba(0,229,160,.25)}
+.nd-action-wdr:hover:not(:disabled){background:linear-gradient(135deg,var(--green),#00b07a);color:#001a10}
+.nd-action-wdr:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed}
+
+.nd-rule-box{background:var(--bg3);border:1px solid rgba(255,200,69,.2);border-radius:var(--rs);padding:12px;margin-top:14px}
+.nd-rule-title{font-size:.74rem;font-weight:600;color:var(--gold);margin-bottom:8px;display:flex;align-items:center;gap:5px}
+.nd-rule-item{display:flex;align-items:center;gap:7px;font-size:.76rem;color:var(--text2);margin-bottom:5px;line-height:1.4}
+.nd-rule-item:last-child{margin-bottom:0}
+.nd-rule-dot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.nd-rule-item strong{color:var(--text)}
+
+/* Transaction History */
+.nd-tx-list{display:flex;flex-direction:column;gap:6px;flex:1}
+.nd-tx-empty{text-align:center;color:var(--text3);font-size:.8rem;padding:24px 0}
+.nd-tx-item{display:flex;align-items:center;gap:10px;padding:10px 11px;background:var(--surface);border:1px solid var(--border);border-radius:var(--rs)}
+.nd-tx-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;font-size:12px;flex-shrink:0}
+.nd-tx-icon.dep{background:rgba(38,161,123,.12)}
+.nd-tx-icon.wdr{background:var(--red-s)}
+.nd-tx-icon.esc{background:var(--gold-s)}
+.nd-tx-icon.sett{background:var(--green-s)}
+.nd-tx-info{flex:1;min-width:0}
+.nd-tx-label{font-size:.8rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nd-tx-time{font-size:.67rem;color:var(--text3);margin-top:1px}
+.nd-tx-amt{font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;text-align:right;flex-shrink:0}
+.nd-tx-amt.pos{color:var(--green)}.nd-tx-amt.neg{color:var(--red)}.nd-tx-amt.lock{color:var(--gold)}
+
+/* Notifications */
+.nd-notif-list{display:flex;flex-direction:column;gap:8px;flex:1}
+.nd-notif-empty{text-align:center;color:var(--text3);font-size:.8rem;padding:24px 0}
+.nd-notif-item{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;border-radius:var(--rs);border:1px solid var(--border);background:var(--surface);position:relative;cursor:pointer;transition:border-color .15s}
+.nd-notif-item:hover{border-color:var(--border2)}
+.nd-notif-item.unread{border-color:rgba(79,124,255,.28);background:rgba(79,124,255,.04)}
+.nd-notif-item.unread::before{content:'';position:absolute;top:12px;right:12px;width:6px;height:6px;border-radius:50%;background:var(--blue)}
+.nd-notif-ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;font-size:14px;flex-shrink:0;margin-top:1px}
+.nd-notif-ico.escrow{background:var(--gold-s)}
+.nd-notif-ico.deposit{background:rgba(38,161,123,.12)}
+.nd-notif-ico.withdraw{background:var(--green-s)}
+.nd-notif-ico.alert{background:var(--red-s)}
+.nd-notif-ico.settle{background:var(--blue-s)}
+.nd-notif-title{font-size:.82rem;font-weight:600;margin-bottom:2px;line-height:1.3;padding-right:14px}
+.nd-notif-body{font-size:.74rem;color:var(--text3);line-height:1.4}
+.nd-notif-time{font-size:.65rem;color:var(--text3);margin-top:4px;display:flex;align-items:center;gap:4px}
+.nd-mark-read{background:none;border:none;cursor:pointer;font-size:.72rem;color:var(--blue);font-family:'DM Sans',sans-serif;padding:0;transition:opacity .15s}
+.nd-mark-read:hover{opacity:.7}
+
+/* Bottom: Support + Dev */
+.nd-bottom{padding:12px 16px 16px;border-top:1px solid var(--border);flex-shrink:0;background:var(--bg)}
+.nd-bottom-item{display:flex;align-items:center;gap:9px;padding:10px 11px;border-radius:var(--rs);border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.82rem;color:var(--text2);transition:all .15s;text-align:left;width:100%;margin-bottom:3px}
+.nd-bottom-item:hover{background:var(--surface);color:var(--text)}
+.nd-dev-box{margin-top:6px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);overflow:hidden}
+.nd-dev-header{display:flex;align-items:center;gap:8px;padding:10px 12px;font-size:.76rem;color:var(--text3);font-weight:500}
+.nd-dev-body{padding:0 12px 12px}
+.nd-dev-lbl{font-size:.67rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:6px}
+.nd-view-switch{display:flex;border:1px solid var(--border);border-radius:var(--rs);overflow:hidden;margin-bottom:8px}
+.nd-vsw{flex:1;padding:7px;border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.78rem;color:var(--text3);transition:all .15s}
+.nd-vsw.active{background:var(--blue);color:#fff;font-weight:600}
+.nd-dev-info{font-size:.72rem;color:var(--text3);background:var(--bg2);border:1px solid var(--border);border-radius:var(--rs);padding:6px 9px}
+.nd-dev-info strong{color:var(--blue)}
+/* Dev toggle switch */
+.nd-dev-tgl{position:relative;width:34px;height:18px;cursor:pointer;margin-left:auto;flex-shrink:0}
+.nd-dev-tgl input{display:none}
+.nd-dev-track{display:block;width:100%;height:100%;background:var(--bg2);border-radius:9px;border:1px solid var(--border);transition:all .18s}
+.nd-dev-thumb{position:absolute;top:3px;left:3px;width:10px;height:10px;border-radius:50%;background:var(--text3);transition:transform .18s,background .18s}
+.nd-dev-tgl input:checked~.nd-dev-track{background:var(--blue-s);border-color:rgba(79,124,255,.4)}
+.nd-dev-tgl input:checked~.nd-dev-thumb{transform:translateX(16px);background:var(--blue)}
+
+/* Seller mode banner */
+.seller-mode-bar{display:none;background:linear-gradient(135deg,rgba(255,200,69,.12),rgba(255,160,50,.08));border-bottom:1px solid rgba(255,200,69,.25);padding:8px clamp(12px,3vw,40px);font-size:.78rem;color:var(--gold);font-weight:600;align-items:center;gap:8px;position:relative;z-index:2}
+.seller-mode-bar.on{display:flex}
+
+@media(max-width:400px){.nav-drawer{width:290px}}
+
+
+/* ── Wallet tab action sub-tabs ── */
+.nd-act-tabs{display:flex;gap:4px;background:var(--bg);border-radius:var(--rs);padding:3px;border:1px solid var(--border);margin-bottom:10px}
+.nd-at{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;padding:7px 6px;border-radius:6px;border:none;background:transparent;cursor:pointer;font-family:'DM Sans',sans-serif;font-size:.78rem;font-weight:500;color:var(--text3);transition:all .16s}
+.nd-at:hover{color:var(--text2)}
+.nd-at.active{background:var(--surface);color:var(--usdt);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+.nd-at:last-child.active{color:var(--green)}
+
+/* ── Action panels ── */
+.nd-act-panel{display:none;animation:pi .18s ease}
+.nd-act-panel.active{display:block}
+
+/* ── Deposit panel ── */
+.nd-dep-info{display:flex;align-items:center;gap:10px;padding:11px;background:rgba(38,161,123,.07);border:1px solid rgba(38,161,123,.2);border-radius:var(--rs);margin-bottom:11px}
+.nd-dep-title{font-weight:600;font-size:.85rem;color:var(--usdt)}
+.nd-dep-sub{font-size:.68rem;color:var(--text3);margin-top:1px}
+.nd-qa-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:10px}
+.nd-qa{padding:8px 6px;border-radius:var(--rs);border:1px solid rgba(38,161,123,.25);background:rgba(38,161,123,.07);color:var(--usdt);font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .16s;text-align:center}
+.nd-qa:hover{background:var(--usdt);color:#001a10;border-color:var(--usdt)}
+.nd-dep-custom{margin-bottom:10px}
+.nd-inp-row{display:flex;align-items:center;gap:0;border:1px solid var(--border);border-radius:var(--rs);overflow:hidden;background:var(--bg3)}
+.nd-inp-cur{padding:9px 8px 9px 11px;color:var(--text2);font-weight:600;font-size:.9rem;flex-shrink:0;background:var(--bg3)}
+.nd-inp{flex:1;padding:9px 4px;background:transparent;border:none;color:var(--text);font-family:'DM Sans',sans-serif;font-size:.9rem;min-width:0}
+.nd-inp:focus{outline:none}
+.nd-inp::placeholder{color:var(--text3)}
+.nd-inp-btn{padding:9px 13px;background:var(--usdt);color:#001a10;border:none;font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .16s;flex-shrink:0}
+.nd-inp-btn:hover{background:#2db88a}
+.nd-dep-notice{display:flex;align-items:flex-start;gap:6px;font-size:.72rem;color:var(--text3);line-height:1.4;padding:8px 10px;background:var(--bg3);border-radius:var(--rs);border:1px solid var(--border)}
+.nd-dep-result{padding:10px 12px;border-radius:var(--rs);font-size:.8rem;margin-top:8px;font-weight:600;text-align:center}
+.nd-dep-result.ok{background:var(--green-s);color:var(--green);border:1px solid rgba(0,229,160,.2)}
+.nd-dep-result.er{background:var(--red-s);color:var(--red);border:1px solid rgba(255,79,110,.2)}
+
+/* ── Inline withdraw panel ── */
+.nd-wd-inline{display:flex;flex-direction:column;gap:8px}
+.nd-wd-locked{text-align:center;padding:16px 10px}
+.nd-wd-lock-ico{font-size:36px;margin-bottom:8px}
+.nd-wd-lock-ttl{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem;margin-bottom:5px}
+.nd-wd-lock-sub{font-size:.76rem;color:var(--text3);line-height:1.5}
+.nd-wd-next{display:inline-block;margin-top:8px;padding:3px 10px;border-radius:20px;background:var(--blue-s);color:var(--blue);font-size:.72rem;font-weight:500}
+.nd-wd-lbar{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:11px}
+.nd-wd-lh{display:flex;justify-content:space-between;font-size:.72rem;color:var(--text3);margin-bottom:5px}
+.nd-wd-tr{height:5px;background:var(--bg2);border-radius:3px}
+.nd-wd-fl{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .4s}
+.nd-wd-brow{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.nd-wd-bc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:9px 11px}
+.nd-wd-bl{font-size:.64rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:2px}
+.nd-wd-bv{font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem}
+.nd-wd-inp-wrap{position:relative}
+.nd-wd-inp-wrap .cur{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-weight:600;font-size:.95rem;color:var(--text2)}
+.nd-wd-inp{width:100%;padding:10px 10px 10px 24px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);color:var(--text);font-family:'Syne',sans-serif;font-size:1.1rem;font-weight:700;transition:border-color .16s}
+.nd-wd-inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 2px rgba(0,229,160,.1)}
+.nd-wd-pre{display:flex;gap:5px;flex-wrap:wrap}
+.ndwp{padding:4px 10px;border-radius:20px;font-size:.74rem;cursor:pointer;background:var(--bg3);border:1px solid var(--border);color:var(--text3);transition:all .14s;font-family:'DM Sans',sans-serif}
+.ndwp:hover,.ndwp.on{background:var(--green-s);color:var(--green);border-color:rgba(0,229,160,.3)}
+.nd-wd-err{font-size:.75rem;color:var(--red)}
+.btn-nd-wd{width:100%;padding:10px;border-radius:var(--rs);background:linear-gradient(135deg,var(--green),#00b07a);color:#001a10;border:none;font-family:'Syne',sans-serif;font-weight:700;font-size:.9rem;cursor:pointer;transition:all .18s}
+.btn-nd-wd:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 16px rgba(0,229,160,.35)}
+.btn-nd-wd:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none}
+.nd-wd-success{text-align:center;padding:14px 10px}
+.nd-wd-success .si{font-size:36px;margin-bottom:8px;animation:bi .4s ease}
+.nd-wd-success h4{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:5px}
+.nd-wd-success p{font-size:.78rem;color:var(--text3);line-height:1.4}
+.nd-wd-id{font-family:monospace;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:4px 10px;font-size:.75rem;color:var(--cyan);display:inline-block;margin-top:7px}
+
+
+/* ════════════════════════════════════════
+   HEADER WALLET BUTTON
+════════════════════════════════════════ */
+.btn-wallet-hdr{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 14px;border-radius:var(--rs);
+  background:rgba(38,161,123,.13);
+  border:1px solid rgba(38,161,123,.35);
+  color:var(--usdt);font-family:'DM Sans',sans-serif;
+  font-size:.82rem;font-weight:600;cursor:pointer;
+  transition:all .2s;flex-shrink:0;
+}
+.btn-wallet-hdr:hover{background:var(--usdt);color:#001a10;border-color:var(--usdt)}
+.wlt-hdr-bal{
+  background:rgba(38,161,123,.2);border-radius:20px;
+  padding:2px 8px;font-size:.72rem;font-weight:700;
+  color:var(--usdt);font-family:'Syne',sans-serif;
+}
+
+/* ════════════════════════════════════════
+   WALLET MODAL BACKDROP
+════════════════════════════════════════ */
+.wlt-backdrop{
+  display:none;position:fixed;inset:0;
+  background:rgba(4,7,16,.9);backdrop-filter:blur(12px);
+  z-index:400;overflow-y:auto;
+  padding:20px 14px 60px;
+}
+.wlt-backdrop.open{
+  display:flex;align-items:flex-start;justify-content:center;
+  animation:wltIn .22s ease;
+}
+@keyframes wltIn{from{opacity:0;transform:scale(.97)}to{opacity:1;transform:scale(1)}}
+
+/* ════════════════════════════════════════
+   WALLET MODAL BOX
+════════════════════════════════════════ */
+.wlt-modal{
+  width:100%;max-width:520px;
+  background:var(--bg2);
+  border:1px solid var(--border2);
+  border-radius:20px;
+  overflow:hidden;
+  box-shadow:0 32px 80px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.04);
+}
+
+/* Header */
+.wlt-hdr{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:18px 20px 16px;
+  border-bottom:1px solid var(--border);
+  background:linear-gradient(135deg,rgba(38,161,123,.07),rgba(0,212,255,.03));
+}
+.wlt-hdr-title{
+  display:flex;align-items:center;gap:9px;
+  font-family:'Syne',sans-serif;font-weight:700;font-size:1.08rem;
+  color:var(--text);
+}
+.wlt-cls{
+  width:30px;height:30px;border-radius:8px;
+  border:1px solid var(--border);background:transparent;
+  color:var(--text3);cursor:pointer;
+  display:grid;place-items:center;transition:all .15s;
+}
+.wlt-cls:hover{background:var(--red-s);color:var(--red);border-color:var(--red)}
+
+/* Balance strip */
+.wlt-balance-strip{
+  display:grid;grid-template-columns:1fr 1fr 1fr;
+  gap:1px;background:var(--border);
+  border-bottom:1px solid var(--border);
+}
+.wlt-bal-card{
+  padding:14px 16px;background:var(--surface);
+  display:flex;flex-direction:column;gap:3px;
+}
+.wlt-bal-card:first-child{border-radius:0}
+.wlt-bal-label{font-size:.64rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text3)}
+.wlt-bal-amount{
+  font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem;
+}
+.wlt-bal-usdt .wlt-bal-amount{color:var(--usdt)}
+.wlt-bal-escrow .wlt-bal-amount{color:var(--gold)}
+.wlt-bal-total .wlt-bal-amount{color:var(--blue)}
+.wlt-bal-sub{font-size:.63rem;color:var(--text3)}
+
+/* Tab bar */
+.wlt-tabs{
+  display:flex;background:var(--bg);
+  border-bottom:1px solid var(--border);
+  padding:6px 8px;gap:4px;
+}
+.wlt-tab{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:5px;
+  padding:8px 6px;border-radius:var(--rs);
+  border:none;background:transparent;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.77rem;font-weight:500;
+  color:var(--text3);transition:all .16s;
+}
+.wlt-tab:hover{background:var(--surface);color:var(--text2)}
+.wlt-tab.active{
+  background:var(--surface);font-weight:600;
+  box-shadow:0 1px 6px rgba(0,0,0,.25);
+}
+#wtab-dep.active{color:var(--usdt)}
+#wtab-wdr.active{color:var(--green)}
+#wtab-esc.active{color:var(--gold)}
+#wtab-hist.active{color:var(--blue)}
+
+/* Tab panels */
+.wlt-body{padding:18px 20px}
+.wlt-panel{display:none;animation:pi .18s ease}
+.wlt-panel.active{display:block}
+.wlt-section-lbl{
+  font-size:.67rem;text-transform:uppercase;letter-spacing:.1em;
+  color:var(--text3);font-weight:600;margin-bottom:8px;
+}
+
+/* DEPOSIT */
+.wlt-dep-header{
+  display:flex;align-items:center;gap:12px;
+  padding:12px;background:rgba(38,161,123,.07);
+  border:1px solid rgba(38,161,123,.2);border-radius:var(--rs);
+  margin-bottom:16px;
+}
+.wlt-dep-title{font-weight:700;font-size:.9rem;color:var(--usdt)}
+.wlt-dep-net{font-size:.7rem;color:var(--text3);margin-top:2px}
+.wlt-qa-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);gap:7px;
+  margin-bottom:14px;
+}
+.wlt-qa{
+  padding:10px 6px;border-radius:var(--rs);
+  border:1px solid rgba(38,161,123,.25);
+  background:rgba(38,161,123,.07);
+  color:var(--usdt);font-family:'DM Sans',sans-serif;
+  font-size:.82rem;font-weight:600;cursor:pointer;
+  transition:all .16s;text-align:center;
+}
+.wlt-qa:hover{background:var(--usdt);color:#001a10;border-color:var(--usdt);transform:translateY(-1px)}
+.wlt-inp-row{
+  display:flex;align-items:center;
+  border:1px solid var(--border);border-radius:var(--rs);
+  overflow:hidden;background:var(--bg3);margin-bottom:10px;
+}
+.wlt-inp-cur{padding:10px 8px 10px 12px;color:var(--text2);font-weight:600;font-size:.95rem;flex-shrink:0}
+.wlt-inp{
+  flex:1;padding:10px 4px;background:transparent;
+  border:none;color:var(--text);font-family:'DM Sans',sans-serif;
+  font-size:.9rem;min-width:0;
+}
+.wlt-inp:focus{outline:none}
+.wlt-inp::placeholder{color:var(--text3)}
+.wlt-inp-btn{
+  padding:10px 14px;border:none;cursor:pointer;
+  font-family:'DM Sans',sans-serif;font-size:.8rem;font-weight:700;
+  transition:all .16s;display:flex;align-items:center;gap:5px;flex-shrink:0;
+}
+.wlt-inp-btn-dep{background:var(--usdt);color:#001a10}
+.wlt-inp-btn-dep:hover{background:#2db88a}
+.wlt-dep-notice{
+  display:flex;align-items:center;gap:7px;
+  font-size:.72rem;color:var(--text3);line-height:1.4;
+  padding:9px 11px;background:var(--bg3);
+  border-radius:var(--rs);border:1px solid var(--border);
+  margin-bottom:10px;
+}
+.wlt-feedback{
+  padding:10px 13px;border-radius:var(--rs);
+  font-size:.82rem;font-weight:600;text-align:center;
+  margin-top:4px;
+}
+.wlt-feedback.ok{background:var(--green-s);color:var(--green);border:1px solid rgba(0,229,160,.2)}
+.wlt-feedback.er{background:var(--red-s);color:var(--red);border:1px solid rgba(255,79,110,.2)}
+
+/* WITHDRAW */
+.wlt-wd-locked{
+  text-align:center;padding:24px 16px;
+}
+.wlt-wd-lock-ico{font-size:44px;margin-bottom:12px}
+.wlt-wd-lock-h{font-family:'Syne',sans-serif;font-weight:700;font-size:1rem;margin-bottom:6px}
+.wlt-wd-lock-sub{font-size:.8rem;color:var(--text3);line-height:1.5;max-width:280px;margin:0 auto}
+.wlt-wd-next-date{
+  display:inline-block;margin-top:10px;
+  padding:4px 12px;border-radius:20px;
+  background:var(--blue-s);color:var(--blue);
+  font-size:.74rem;font-weight:500;
+}
+.wlt-rule-box{
+  background:var(--bg3);border:1px solid rgba(255,200,69,.22);
+  border-radius:var(--rs);padding:13px;margin-bottom:14px;
+}
+.wlt-rule-title{
+  font-size:.75rem;font-weight:700;color:var(--gold);
+  margin-bottom:9px;display:flex;align-items:center;gap:5px;
+}
+.wlt-rule-item{
+  display:flex;align-items:center;gap:7px;
+  font-size:.78rem;color:var(--text2);margin-bottom:6px;line-height:1.4;
+}
+.wlt-rule-item:last-child{margin-bottom:0}
+.wlt-rdot{width:4px;height:4px;border-radius:50%;background:var(--gold);flex-shrink:0}
+.wlt-rule-item strong{color:var(--text)}
+.wlt-limit-bar{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);padding:12px;margin-bottom:12px;
+}
+.wlt-limit-head{display:flex;justify-content:space-between;font-size:.73rem;color:var(--text3);margin-bottom:6px}
+.wlt-limit-track{height:6px;background:var(--bg2);border-radius:3px}
+.wlt-limit-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green),var(--cyan));transition:width .4s}
+.wlt-brow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.wlt-bc{background:var(--bg3);border:1px solid var(--border);border-radius:var(--rs);padding:10px 12px}
+.wlt-bl{font-size:.65rem;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.wlt-bv{font-family:'Syne',sans-serif;font-weight:700;font-size:.95rem}
+.wlt-wd-inp-wrap{position:relative;margin-bottom:10px}
+.wlt-wd-inp-wrap .cur{
+  position:absolute;left:12px;top:50%;transform:translateY(-50%);
+  font-weight:700;font-size:1rem;color:var(--text2);
+}
+.wlt-wd-inp{
+  width:100%;padding:12px 12px 12px 28px;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);color:var(--text);
+  font-family:'Syne',sans-serif;font-size:1.15rem;font-weight:700;
+  transition:border-color .16s,box-shadow .16s;
+}
+.wlt-wd-inp:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 3px rgba(0,229,160,.1)}
+.wlt-wd-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.wlt-wp{
+  padding:5px 12px;border-radius:20px;font-size:.76rem;cursor:pointer;
+  background:var(--bg3);border:1px solid var(--border);
+  color:var(--text3);transition:all .14s;font-family:'DM Sans',sans-serif;
+}
+.wlt-wp:hover,.wlt-wp.on{background:var(--green-s);color:var(--green);border-color:rgba(0,229,160,.3)}
+.wlt-wd-err{font-size:.76rem;color:var(--red);margin-bottom:10px;min-height:18px}
+.btn-wlt-wd{
+  width:100%;padding:12px;border-radius:var(--rs);
+  background:linear-gradient(135deg,var(--green),#00b07a);
+  color:#001a10;border:none;font-family:'Syne',sans-serif;
+  font-weight:700;font-size:.95rem;cursor:pointer;transition:all .18s;
+  display:flex;align-items:center;justify-content:center;gap:7px;
+}
+.btn-wlt-wd:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 20px rgba(0,229,160,.38)}
+.btn-wlt-wd:disabled{background:var(--bg3);color:var(--text3);cursor:not-allowed;transform:none;box-shadow:none}
+.wlt-wd-success{text-align:center;padding:18px 0 6px}
+.wlt-wd-sico{font-size:44px;margin-bottom:12px;animation:bi .4s ease}
+.wlt-wd-success h3{font-family:'Syne',sans-serif;font-weight:700;margin-bottom:7px}
+.wlt-wd-success p{font-size:.82rem;color:var(--text3);line-height:1.5}
+.wlt-wd-id{
+  font-family:monospace;background:var(--bg3);
+  border:1px solid var(--border2);border-radius:var(--rs);
+  padding:5px 12px;font-size:.78rem;color:var(--cyan);
+  display:inline-block;margin:10px 0;
+}
+
+/* ESCROW */
+.wlt-esc-list{display:flex;flex-direction:column;gap:8px;margin-bottom:16px}
+.wlt-esc-empty{text-align:center;color:var(--text3);font-size:.82rem;padding:20px 0}
+.wlt-esc-item{
+  display:flex;align-items:center;gap:11px;
+  background:var(--surface);border:1px solid rgba(255,200,69,.18);
+  border-radius:var(--rs);padding:11px 13px;
+}
+.wlt-esc-ico{font-size:20px;flex-shrink:0}
+.wlt-esc-info{flex:1;min-width:0}
+.wlt-esc-nm{font-size:.84rem;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlt-esc-meta{font-size:.7rem;color:var(--text3);margin-top:2px}
+.wlt-esc-timer{text-align:right;flex-shrink:0}
+.wlt-esc-countdown{font-family:'Syne',sans-serif;font-weight:700;font-size:.85rem;color:var(--gold)}
+.wlt-esc-timer small{display:block;font-size:.62rem;color:var(--text3)}
+.wlt-esc-explainer{
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--rs);padding:13px;
+}
+.wlt-esc-exp-title{font-size:.75rem;font-weight:700;color:var(--text2);margin-bottom:10px}
+.wlt-esc-exp-row{display:flex;align-items:center;gap:9px;font-size:.78rem;color:var(--text2);margin-bottom:7px}
+.wlt-esc-exp-row:last-child{margin-bottom:0}
+.wlt-esc-step{
+  width:20px;height:20px;border-radius:50%;
+  background:var(--blue-s);border:1px solid rgba(79,124,255,.3);
+  color:var(--blue);font-size:.68rem;font-weight:700;
+  display:grid;place-items:center;flex-shrink:0;
+}
+
+/* HISTORY */
+.wlt-hist-list{display:flex;flex-direction:column;gap:7px}
+.wlt-hist-empty{text-align:center;color:var(--text3);font-size:.82rem;padding:24px 0}
+.wlt-hist-item{
+  display:flex;align-items:center;gap:10px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--rs);padding:11px 13px;
+}
+.wlt-hist-ico{
+  width:32px;height:32px;border-radius:9px;
+  display:grid;place-items:center;font-size:14px;flex-shrink:0;
+}
+.wlt-hist-ico.dep{background:rgba(38,161,123,.13)}
+.wlt-hist-ico.wdr{background:var(--red-s)}
+.wlt-hist-ico.esc{background:var(--gold-s)}
+.wlt-hist-ico.sett{background:var(--green-s)}
+.wlt-hist-info{flex:1;min-width:0}
+.wlt-hist-label{font-size:.82rem;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wlt-hist-time{font-size:.68rem;color:var(--text3);margin-top:2px}
+.wlt-hist-amt{font-family:'Syne',sans-serif;font-weight:700;font-size:.86rem;text-align:right;flex-shrink:0}
+.wlt-hist-amt.pos{color:var(--green)}.wlt-hist-amt.neg{color:var(--red)}.wlt-hist-amt.lock{color:var(--gold)}
+
+@media(max-width:540px){
+  .wlt-balance-strip{grid-template-columns:1fr 1fr}
+  .wlt-bal-total{display:none}
+  .wlt-qa-grid{grid-template-columns:repeat(2,1fr)}
+  .wlt-tabs{gap:2px}
+  .wlt-tab{font-size:.7rem;padding:7px 4px}
+  .wlt-backdrop{padding:0;align-items:flex-end}
+  .wlt-modal{border-radius:18px 18px 0 0;max-width:100%}
+}
+
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <button class="ham-btn" id="hamBtn" aria-label="Open menu">
+    <span></span><span></span><span></span>
+  </button>
+  <a class="logo" href="#"><div class="logo-ico"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg></div>Channel<span>Mart</span></a>
+  <div class="hdr-r">
+    <button class="btn btn-g" id="signInBtn">Sign In</button>
+    <button class="btn btn-wallet-hdr" id="walletModalBtn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M2 9h20" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="14" r="1.5" fill="currentColor"/></svg>
+      Wallet
+      <span class="wlt-hdr-bal" id="wltHdrBal">$0.00</span>
+    </button>
+    <button class="notif-btn" id="notifBtn" aria-label="Notifications">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="notif-dot" id="notifDot"></span>
+    </button>
+    <button class="btn btn-p" id="openListingBtn">+ List Channel</button>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════════════════════════
+     SIDE NAVIGATION DRAWER
+══════════════════════════════════════════════════════ -->
+<div class="nav-overlay" id="navOverlay"></div>
+<nav class="nav-drawer" id="navDrawer">
+
+  <!-- Drawer Header -->
+  <div class="nd-head">
+    <div class="nd-brand">
+      <div class="nd-logo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M22 2L11 13" stroke="white" stroke-width="2.5" stroke-linecap="round"/><path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/></svg></div>
+      <span>Channel<b>Mart</b></span>
+    </div>
+    <button class="nd-cls" id="closeNav">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+
+  <!-- User Card -->
+  <div class="nd-user">
+    <div class="nd-av" id="ndAv">G</div>
+    <div class="nd-info">
+      <div class="nd-nm" id="ndNm">Guest User</div>
+      <div class="nd-id" id="ndId">Not connected</div>
+    </div>
+    <div class="nd-mode-pill" id="ndModePill">Buyer</div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="nd-tabs">
+    <button class="nd-tab active" data-tab="market" onclick="ndTab('market')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="2"/></svg>
+      Marketplace
+    </button>
+    <button class="nd-tab" data-tab="wallet" onclick="ndTab('wallet')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M2 9h20" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="14" r="1" fill="currentColor"/></svg>
+      Wallet
+    </button>
+    <button class="nd-tab" data-tab="notifs" onclick="ndTab('notifs')">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Notifications
+      <span class="nd-ntab-badge" id="ndNBadge" style="display:none"></span>
+    </button>
+  </div>
+
+  <!-- Tab: Marketplace -->
+  <div class="nd-content active" id="tab-market">
+    <div class="nd-section-lbl">Navigation</div>
+    <div class="nd-nav-list">
+      <button class="nd-nav-item active" onclick="ndClose();document.querySelector('.hero').scrollIntoView({behavior:'smooth'})">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><polyline points="9,22 9,12 15,12 15,22" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+        Home
+      </button>
+      <button class="nd-nav-item" onclick="ndClose();document.getElementById('openListingBtn').click()">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 12h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        List a Channel
+      </button>
+      <button class="nd-nav-item" onclick="ndTab('wallet');ndClose();">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M2 9h20" stroke="currentColor" stroke-width="2"/></svg>
+        Wallet &amp; Finance
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="margin-left:auto"><path d="M9 18l6-6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="nd-nav-item" onclick="ndTab('notifs')">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.73 21a2 2 0 0 1-3.46 0" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Notifications
+        <span class="nd-ntab-badge2" id="ndNBadge2" style="display:none;margin-left:auto"></span>
+      </button>
+    </div>
+
+    <div class="nd-section-lbl" style="margin-top:16px">Browse by Category</div>
+    <div class="nd-cats">
+      <button class="nd-cat" onclick="ndClose();filterCat('crypto')">💰 Crypto &amp; Finance</button>
+      <button class="nd-cat" onclick="ndClose();filterCat('tech')">🖥 Technology</button>
+      <button class="nd-cat" onclick="ndClose();filterCat('news')">📰 News</button>
+      <button class="nd-cat" onclick="ndClose();filterCat('entertainment')">🎬 Entertainment</button>
+      <button class="nd-cat" onclick="ndClose();filterCat('gaming')">🎮 Gaming</button>
+      <button class="nd-cat" onclick="ndClose();filterCat('education')">📚 Education</button>
+    </div>
+  </div>
+
+  <!-- Tab: Wallet -->
+  <div class="nd-content" id="tab-wallet">
+
+    <!-- Balance Overview -->
+    <div class="nd-section-lbl">Balance Overview</div>
+    <div class="nd-wallet-cards">
+      <div class="nd-wc nd-wc-usdt">
+        <div class="nd-wc-lbl">USDT Balance</div>
+        <div class="nd-wc-amt" id="ndWalletUsdt">$0.00</div>
+        <div class="nd-wc-sub" id="ndWalletSub">Available</div>
+      </div>
+      <div class="nd-wc nd-wc-esc">
+        <div class="nd-wc-lbl">In Escrow</div>
+        <div class="nd-wc-amt" id="ndWalletEsc">$0.00</div>
+        <div class="nd-wc-sub">Locked 24h</div>
+      </div>
+    </div>
+
+    <!-- Action Tabs -->
+    <div class="nd-section-lbl" style="margin-top:14px">Actions</div>
+    <div class="nd-act-tabs">
+      <button class="nd-at active" id="ndAtDep" onclick="ndWalletTab('dep')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Deposit
+      </button>
+      <button class="nd-at" id="ndAtWdr" onclick="ndWalletTab('wdr')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16V8M8 10l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Withdraw
+      </button>
+    </div>
+
+    <!-- Deposit Panel -->
+    <div class="nd-act-panel active" id="ndPanelDep">
+      <div class="nd-dep-info">
+        <svg width="28" height="28" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="#26a17b"/><path d="M17.9 17.4v-.1c-.1 0-.7.04-1.9.04-1 0-1.7-.03-2-.04v.1c-3.9-.17-6.8-.85-6.8-1.66 0-.8 2.9-1.49 6.8-1.66v2.64c.25.02.98.06 2 .06 1.2 0 1.8-.05 1.9-.06v-2.64c3.9.17 6.8.86 6.8 1.66 0 .81-2.9 1.49-6.8 1.66zm0-3.45V11.6h5.4V8.2H8.6v3.38h5.4v2.37c-4.4.2-7.7 1.07-7.7 2.12s3.3 1.92 7.7 2.12v7.59h3.9v-7.6c4.4-.2 7.7-1.07 7.7-2.11s-3.3-1.92-7.7-2.12z" fill="white"/></svg>
+        <div>
+          <div class="nd-dep-title">Deposit USDT</div>
+          <div class="nd-dep-sub">TRC-20 network only</div>
+        </div>
+      </div>
+      <div class="nd-dep-amounts">
+        <div class="nd-section-lbl" style="margin-bottom:6px">Quick Add</div>
+        <div class="nd-qa-grid">
+          <button class="nd-qa" onclick="ndDeposit(100)">+$100</button>
+          <button class="nd-qa" onclick="ndDeposit(250)">+$250</button>
+          <button class="nd-qa" onclick="ndDeposit(500)">+$500</button>
+          <button class="nd-qa" onclick="ndDeposit(1000)">+$1,000</button>
+        </div>
+      </div>
+      <div class="nd-dep-custom">
+        <div class="nd-section-lbl" style="margin-bottom:6px">Custom Amount</div>
+        <div class="nd-inp-row">
+          <span class="nd-inp-cur">$</span>
+          <input class="nd-inp" id="ndDepAmt" type="number" min="1" placeholder="0.00">
+          <button class="nd-inp-btn" onclick="ndDepositCustom()">Add</button>
+        </div>
+      </div>
+      <div class="nd-dep-notice">
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Deposits are reflected instantly. Minimum deposit: $1 USDT.
+      </div>
+      <div class="nd-dep-result" id="ndDepResult" style="display:none"></div>
+    </div>
+
+    <!-- Withdraw Panel -->
+    <div class="nd-act-panel" id="ndPanelWdr">
+      <div class="nd-wd-inline" id="ndWdInline"></div>
+    </div>
+
+    <!-- Withdrawal Rules -->
+    <div class="nd-rule-box" style="margin-top:12px">
+      <div class="nd-rule-title">⚠️ Withdrawal Rules</div>
+      <div class="nd-rule-item"><span class="nd-rule-dot"></span>Available on <strong>Thursdays only</strong></div>
+      <div class="nd-rule-item"><span class="nd-rule-dot"></span>Minimum per day: <strong>$10</strong></div>
+      <div class="nd-rule-item"><span class="nd-rule-dot"></span>Maximum per day: <strong>$500</strong></div>
+      <div class="nd-rule-item"><span class="nd-rule-dot"></span>Sent to your <strong>Telegram Wallet</strong></div>
+    </div>
+
+    <!-- Transaction History -->
+    <div class="nd-section-lbl" style="margin-top:14px">Transaction History</div>
+    <div class="nd-tx-list" id="ndTxList">
+      <div class="nd-tx-empty">No transactions yet</div>
+    </div>
+  </div>
+
+  <!-- Tab: Notifications -->
+  <div class="nd-content" id="tab-notifs">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+      <div class="nd-section-lbl" style="margin-bottom:0">Notifications</div>
+      <button class="nd-mark-read" id="ndMarkRead" onclick="markAllRead()">Mark all read</button>
+    </div>
+    <div class="nd-notif-list" id="ndNotifList">
+      <div class="nd-notif-empty">All caught up! No new notifications.</div>
+    </div>
+  </div>
+
+  <!-- Bottom Section: Support + Dev Mode -->
+  <div class="nd-bottom">
+    <div class="nd-section-lbl">More</div>
+    <button class="nd-bottom-item" onclick="openSupport()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+      Customer Support
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" style="margin-left:auto;opacity:.5"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button class="nd-bottom-item" onclick="openHelpCenter()">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+      Help Center &amp; FAQ
+    </button>
+
+    <!-- Developer Mode -->
+    <div class="nd-dev-box">
+      <div class="nd-dev-header">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="16,18 22,12 16,6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><polyline points="8,6 2,12 8,18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Developer Mode
+        <label class="nd-dev-tgl">
+          <input type="checkbox" id="devModeChk" onchange="toggleDevMode(this.checked)">
+          <span class="nd-dev-track"><span class="nd-dev-thumb"></span></span>
+        </label>
+      </div>
+      <div class="nd-dev-body" id="devModeBody" style="display:none">
+        <div class="nd-dev-lbl">Active View</div>
+        <div class="nd-view-switch">
+          <button class="nd-vsw active" id="vswBuyer" onclick="switchView('buyer')">Buyer</button>
+          <button class="nd-vsw" id="vswSeller" onclick="switchView('seller')">Seller</button>
+        </div>
+        <div class="nd-dev-info" id="devInfo">Viewing as: <strong>Buyer</strong></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- TG USER BANNER -->
+<div class="tg-banner">
+  <div class="tg-left">
+    <div class="tg-av" id="tgAv">?</div>
+    <div>
+      <div class="tg-nm" id="tgNm">Connecting…</div>
+      <div class="tg-id" id="tgId">Telegram Mini App</div>
+    </div>
+    <span class="tg-badge guest" id="tgBadge">⏳ Loading</span>
+  </div>
+  <!-- Balance display moved to Wallet Modal -->
+</div>
+
+<!-- SELLER MODE BAR -->
+<div class="seller-mode-bar" id="sellerModeBar">
+  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><line x1="7" y1="7" x2="7.01" y2="7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+  Seller Mode Active — Your listings appear highlighted in the marketplace
+  <button onclick="switchView('buyer')" style="margin-left:auto;background:rgba(255,200,69,.2);border:1px solid rgba(255,200,69,.35);border-radius:6px;padding:3px 10px;font-size:.7rem;color:var(--gold);cursor:pointer;font-family:'DM Sans',sans-serif">Exit Seller Mode</button>
+</div>
+
+      <div>
+        <div class="wcard-lbl">USDT Balance</div>
+        <div class="wcard-amt" id="wUsdt" style="color:var(--usdt)">$0.00</div>
+        <div class="wcard-sub" id="wUsdtSub">Available</div>
+      </div>
+    </div>
+    <div class="wcard wc-escrow">
+      <div class="wcard-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" fill="#ffc845" opacity=".9"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="#ffc845" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="16" r="1.5" fill="#0a0d14"/></svg>
+      </div>
+      <div>
+        <div class="wcard-lbl">In Escrow</div>
+        <div class="wcard-amt" id="wEscrow" style="color:var(--gold)">$0.00</div>
+        <div class="wcard-sub">Releases in 24h</div>
+      </div>
+    </div>
+    <div class="wcard wc-total">
+      <div class="wcard-ico">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><polyline points="3,17 7,12 11,15 15,9 19,13" stroke="#4f7cff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" fill="none"/><line x1="3" y1="20" x2="21" y2="20" stroke="#4f7cff" stroke-width="1.5" stroke-linecap="round" opacity=".5"/></svg>
+      </div>
+      <div>
+        <div class="wcard-lbl">Total Portfolio</div>
+        <div class="wcard-amt" id="wTotal">$0.00</div>
+        <div class="wcard-sub">Available + Escrow</div>
+      </div>
+    </div>
+    <div class="wact">
+      <button class="btn-dep" id="depositBtn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Deposit
+      </button>
+      <!-- Withdraw moved to Wallet tab in sidebar -->
+    </div>
+  </div>
+</div>
+
+<!-- Escrow strip moved to Wallet Modal -->
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <h1>Buy &amp; Sell<br><em>Telegram Channels</em></h1>
+  <p>The world's largest marketplace for Telegram channels. Verified traffic, transparent analytics, instant deals.</p>
+  <div class="stats-row">
+    <div><span class="stat-num">12,480</span><span class="stat-lbl">Listings</span></div>
+    <div><span class="stat-num">$4.2M</span><span class="stat-lbl">Volume</span></div>
+    <div><span class="stat-num">98.4%</span><span class="stat-lbl">Satisfaction</span></div>
+    <div><span class="stat-num">3,200+</span><span class="stat-lbl">Sellers</span></div>
+  </div>
+</section>
+
+<!-- PAGE -->
+<div class="page">
+  <div class="sb-ov" id="sbOv"></div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div>
+      <div class="sb-h3">Categories</div>
+      <div class="cat-list" id="catList">
+        <button class="cat-btn active" data-cat="all">All Categories <span class="cat-cnt">16</span></button>
+        <button class="cat-btn" data-cat="crypto">💰 Crypto &amp; Finance <span class="cat-cnt">4</span></button>
+        <button class="cat-btn" data-cat="tech">🖥 Technology <span class="cat-cnt">3</span></button>
+        <button class="cat-btn" data-cat="news">📰 News <span class="cat-cnt">2</span></button>
+        <button class="cat-btn" data-cat="entertainment">🎬 Entertainment <span class="cat-cnt">3</span></button>
+        <button class="cat-btn" data-cat="gaming">🎮 Gaming <span class="cat-cnt">2</span></button>
+        <button class="cat-btn" data-cat="education">📚 Education <span class="cat-cnt">3</span></button>
+      </div>
+    </div>
+    <div>
+      <div class="sb-h3">Price Range (USD)</div>
+      <div class="rng-labels"><span id="rngMin">$0</span><span id="rngMax">$50,000</span></div>
+      <div class="rng-track"><div class="rng-fill" id="rngFill"></div>
+        <input type="range" id="rangeMin" min="0" max="50000" value="0" step="500">
+        <input type="range" id="rangeMax" min="0" max="50000" value="50000" step="500" style="position:absolute;top:0;left:0">
+      </div>
+    </div>
+    <div>
+      <div class="sb-h3">Subscribers</div>
+      <div class="sub-opts">
+        <label class="sub-opt"><input type="radio" name="subs" value="all" checked><span class="rdot"></span>Any size</label>
+        <label class="sub-opt"><input type="radio" name="subs" value="1k"><span class="rdot"></span>1K – 10K</label>
+        <label class="sub-opt"><input type="radio" name="subs" value="10k"><span class="rdot"></span>10K – 100K</label>
+        <label class="sub-opt"><input type="radio" name="subs" value="100k"><span class="rdot"></span>100K – 500K</label>
+        <label class="sub-opt"><input type="radio" name="subs" value="500k"><span class="rdot"></span>500K+</label>
+      </div>
+    </div>
+    <div>
+      <div class="sb-h3">Sort By</div>
+      <select class="sort-sel" id="sortSel">
+        <option value="featured">Featured First</option>
+        <option value="price-asc">Price: Low → High</option>
+        <option value="price-desc">Price: High → Low</option>
+        <option value="subs-desc">Most Subscribers</option>
+        <option value="er-desc">Engagement Rate</option>
+        <option value="newest">Newly Listed</option>
+      </select>
+    </div>
+    <button class="clr-btn" id="clrFilters">✕ Clear All Filters</button>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="toolbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <button class="mob-flt" id="mobFlt">⚙ Filters</button>
+        <span class="res-cnt"><strong id="resNum">16</strong> channels found</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="s-box"><span class="s-ico">🔍</span><input type="text" id="searchInp" placeholder="Search channels…"></div>
+        <div class="vtgl">
+          <button class="vbtn on" id="gridBtn">⊞</button>
+          <button class="vbtn" id="listBtn">☰</button>
+        </div>
+      </div>
+    </div>
+    <div class="af" id="af"></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</div>
+
+<!-- LIST CHANNEL MODAL -->
+<div class="modal-bd" id="listModal">
+  <div class="modal">
+    <div class="m-hdr">
+      <div class="m-ttl">List Your <span>Channel</span></div>
+      <button class="m-cls" id="closeListModal">✕</button>
+    </div>
+    <div class="steps-bar" id="stepsBar">
+      <div class="si active" id="si1"><div class="sdot" id="sd1">1</div><span class="slbl">Channel</span></div>
+      <div class="si" id="si2"><div class="sdot" id="sd2">2</div><span class="slbl">Details</span></div>
+      <div class="si" id="si3"><div class="sdot" id="sd3">3</div><span class="slbl">Pricing</span></div>
+      <div class="si" id="si4"><div class="sdot" id="sd4">4</div><span class="slbl">Contact</span></div>
+      <div class="si" id="si5"><div class="sdot" id="sd5">5</div><span class="slbl">Review</span></div>
+    </div>
+    <div class="m-body">
+      <!-- STEP 1 -->
+      <div class="fpanel active" id="p1">
+        <div class="fg">
+          <label class="flbl">Channel Username <span class="rq">*</span></label>
+          <div class="lk-row">
+            <input class="finp" id="tgUser" type="text" placeholder="@yourchannel" autocomplete="off" spellcheck="false">
+            <button class="lk-btn" id="lkBtn"><div class="spin"></div><span class="btxt">🔍 Verify</span></button>
+          </div>
+          <div class="fhint">Enter a public channel username. We'll fetch live data from Telegram.</div>
+          <div class="ferr" id="userErr"></div>
+        </div>
+        <div class="api-st inf on" style="margin-top:0">ℹ️ Works inside Telegram natively. In browser, uses CORS proxy. Falls back to manual if both fail.</div>
+        <div class="api-st" id="apiSt"></div>
+        <div class="ch-prev" id="chPrev">
+          <div class="pv-av">📡</div>
+          <div style="flex:1;min-width:0">
+            <div class="pv-nm" id="pvNm"></div>
+            <div class="pv-un" id="pvUn"></div>
+            <div id="pvChips"></div>
+            <div class="pv-desc" id="pvDesc"></div>
+            <div class="pv-stats">
+              <div><div class="pv-sv" id="pvSubs">—</div><div class="pv-sl">Members</div></div>
+              <div><div class="pv-sv" id="pvType">—</div><div class="pv-sl">Type</div></div>
+              <div><div class="pv-sv" id="pvLnk">—</div><div class="pv-sl">Linked</div></div>
+            </div>
+          </div>
+        </div>
+        <div class="div-or">or enter manually</div>
+        <button class="man-tgl" id="manTgl">✏️ Enter channel details manually (instant, no API needed)</button>
+        <div class="man-sec on" id="manSec">
+          <div class="api-st wn on" style="margin-bottom:10px">⚠️ Manual listings are marked Unverified.</div>
+          <div class="fg"><label class="flbl">Channel Name <span class="rq">*</span></label><input class="finp" id="manNm" type="text" placeholder="My Awesome Channel"></div>
+          <div class="fg"><label class="flbl">Username <span class="rq">*</span></label><input class="finp" id="manUsr" type="text" placeholder="@username"></div>
+          <div class="fg" style="margin-bottom:0"><label class="flbl">Member Count <span class="rq">*</span></label><input class="finp" id="manSubs" type="number" min="0" placeholder="50000"></div>
+        </div>
+      </div>
+      <!-- STEP 2 -->
+      <div class="fpanel" id="p2">
+        <div class="fg"><label class="flbl">Listing Title <span class="rq">*</span></label><input class="finp" id="lTitle" type="text" placeholder="Premium Crypto Signals — 280K Members" maxlength="80"><div class="ferr" id="titleErr"></div></div>
+        <div class="fg"><label class="flbl">Description <span class="rq">*</span></label><textarea class="ftxt" id="lDesc" placeholder="Describe your channel's niche, audience quality, monetisation…" maxlength="600"></textarea><div class="ferr" id="descErr"></div></div>
+        <div class="frow">
+          <div class="fg" style="margin-bottom:0"><label class="flbl">Category <span class="rq">*</span></label><select class="fsel" id="lCat"><option value="">— Select —</option><option value="crypto">💰 Crypto & Finance</option><option value="tech">🖥 Technology</option><option value="news">📰 News</option><option value="entertainment">🎬 Entertainment</option><option value="gaming">🎮 Gaming</option><option value="education">📚 Education</option><option value="other">📦 Other</option></select><div class="ferr" id="catErr"></div></div>
+          <div class="fg" style="margin-bottom:0"><label class="flbl">Language</label><select class="fsel" id="lLang"><option>English</option><option>Arabic</option><option>Russian</option><option>Spanish</option><option>Hindi</option><option>Portuguese</option><option>Other</option></select></div>
+        </div>
+        <div class="fg" style="margin-top:15px;margin-bottom:0"><label class="flbl">Tags</label><input class="finp" id="lTags" type="text" placeholder="DeFi, Signals, Trading"></div>
+      </div>
+      <!-- STEP 3 -->
+      <div class="fpanel" id="p3">
+        <div class="fg"><label class="flbl">Asking Price (USD) <span class="rq">*</span></label><div class="p-wrap"><span class="cur">$</span><input class="finp" id="lPrice" type="number" min="50" placeholder="5000"></div><div class="p-presets"><button class="pp" data-p="500">$500</button><button class="pp" data-p="1000">$1K</button><button class="pp" data-p="5000">$5K</button><button class="pp" data-p="10000">$10K</button><button class="pp" data-p="25000">$25K</button><button class="pp" data-p="50000">$50K</button></div><div class="ferr" id="priceErr"></div></div>
+        <div class="frow"><div class="fg" style="margin-bottom:0"><label class="flbl">Monthly Revenue</label><div class="p-wrap"><span class="cur">$</span><input class="finp" id="lRev" type="number" min="0" placeholder="0"></div></div><div class="fg" style="margin-bottom:0"><label class="flbl">30-Day Growth</label><input class="finp" id="lGrowth" type="text" placeholder="+2.4%" maxlength="10"></div></div>
+        <div class="fg" style="margin-top:15px;margin-bottom:15px"><label class="flbl">Negotiable?</label><select class="fsel" id="lNeg"><option value="yes">Yes — open to offers</option><option value="no">No — fixed price</option><option value="escrow">Yes — via escrow only</option></select></div>
+        <div class="bst-row"><div><div class="bst-lbl">⚡ Boost This Listing (+$29)</div><div class="bst-sub">Pin to top 7 days · Gold badge · 3× views</div></div><label class="tgl"><input type="checkbox" id="lBoost"><div class="tgl-track"></div><div class="tgl-thumb"></div></label></div>
+      </div>
+      <!-- STEP 4 -->
+      <div class="fpanel" id="p4">
+        <div class="fg"><label class="flbl">Contact Method <span class="rq">*</span></label><div class="cmt-opts"><div class="cmt-opt"><input type="radio" name="cmt" id="cm1" value="telegram" checked><label for="cm1">✈ Telegram</label></div><div class="cmt-opt"><input type="radio" name="cmt" id="cm2" value="email"><label for="cm2">✉ Email</label></div><div class="cmt-opt"><input type="radio" name="cmt" id="cm3" value="both"><label for="cm3">⚡ Both</label></div></div></div>
+        <div class="fg"><label class="flbl">Your Telegram Username <span class="rq">*</span></label><input class="finp" id="selTg" type="text" placeholder="@yourusername"><div class="ferr" id="tgErr"></div></div>
+        <div class="fg"><label class="flbl">Email Address</label><input class="finp" id="selEmail" type="email" placeholder="you@example.com"></div>
+        <div class="fg" style="margin-bottom:0"><label class="flbl">Response Time</label><select class="fsel" id="lRT"><option>Within 1 hour</option><option>Within 6 hours</option><option>Within 24 hours</option><option>Within 3 days</option></select></div>
+      </div>
+      <!-- STEP 5 -->
+      <div class="fpanel" id="p5">
+        <div class="conf-ban">Review your listing. Once submitted it goes <strong>live within minutes</strong>. Edit or delist anytime.</div>
+        <div class="sum-grid" id="sumGrid"></div>
+      </div>
+      <!-- SUCCESS -->
+      <div class="fpanel" id="pSuc">
+        <div class="suc-sc"><div class="suc-ico">🎉</div><h2>Channel Listed!</h2><p>Your listing is now live. Buyers can find and contact you directly.</p><div class="lid" id="lid">#CM-000000</div><br><button class="btn btn-p" id="viewListBtn" style="margin:0 auto">View Listing →</button></div>
+      </div>
+    </div>
+    <div class="m-foot" id="mFoot">
+      <span class="steps-note" id="stepNote">Step 1 of 5</span>
+      <div class="mnav"><button class="btn btn-bk btn-g" id="btnBk" style="display:none">← Back</button><button class="btn btn-nx btn-p" id="btnNx">Continue →</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- BUY MODAL -->
+<div class="modal-bd" id="buyModal" style="z-index:350">
+  <div class="modal" style="max-width:450px">
+    <div class="m-hdr"><div class="m-ttl">🔒 <span>Escrow Purchase</span></div><button class="m-cls" id="closeBuyModal">✕</button></div>
+    <div id="buyBody"></div>
+  </div>
+</div>
+
+<!-- wdModal removed - withdrawal now in sidebar wallet tab -->
+
+<script>
+/* ══════════════ CONFIG ══════════════ */
+// WARNING: REVOKE THIS TOKEN IN @BotFather - it was exposed in chat
+const TG_BOT = "7855033465:AAEZAW5--M-FG2zHijshkizzIENbuQcAFiA";
+const WD_MIN = 10, WD_MAX = 500, FEE = 0.10, ESC_MS = 24*3600000;
+
+/* ══════════════ WALLET STATE ══════════════ */
+const W = { usdt:1250, escrow:0, dailyOut:0, escrows:[] };
+
+function $$(id){ return document.getElementById(id); }
+function usd(n){ return "$"+Number(n).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,","); }
+function fmtN(n){ return n>=1e6?(n/1e6).toFixed(1)+"M":n>=1e3?(n/1e3).toFixed(0)+"K":String(n); }
+function fmtP(n){ return "$"+Number(n).toLocaleString(); }
+function esc(s){ return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function showErr(id,msg){ const e=$$( id);if(e){e.textContent=msg;e.style.display=msg?"block":"none";}}
+function clrErr(id){ showErr(id,""); }
+function setApiSt(type,msg){ const e=$$("apiSt");if(!e)return;if(!type){e.className="api-st";return;}e.className="api-st on "+type;e.textContent=msg; }
+
+/* ══════════════ WALLET UI ══════════════ */
+/* ── refreshWallet: null-safe  -  works whether elements exist or not ── */
+function refreshWallet(){
+  // Settle expired escrows
+  const now = Date.now();
+  W.escrows.forEach(e => {
+    if(!e.settled && now >= e.releaseAt){ e.settled=true; W.escrow=Math.max(0,W.escrow-e.total); }
+  });
+
+  // Safe setter
+  const set = (id,v) => { const el=document.getElementById(id); if(el) el.textContent=v; };
+
+  // Header wallet badge
+  set('wltHdrBal', usd(W.usdt));
+
+  // Wallet modal balance cards (if open)
+  set('wltUsdt',  usd(W.usdt));
+  set('wltEscrow',usd(W.escrow));
+  set('wltTotal', usd(W.usdt + W.escrow));
+  const rem = Math.max(0, WD_MAX - W.dailyOut);
+  set('wltUsdtSub', usd(rem) + ' withdraw limit remaining today');
+
+  // Sidebar wallet tab cards (if sidebar open)
+  set('ndWalletUsdt', usd(W.usdt));
+  set('ndWalletEsc',  usd(W.escrow));
+  set('ndWalletSub',  'Withdraw left: ' + usd(rem));
+
+  // Escrow strip (if still rendered somewhere)
+  set('esCnt', W.escrows.filter(e=>!e.settled).length);
+
+  refreshEsStrip();
+}
+
+
+function refreshEsStrip(){
+  const active = W.escrows.filter(e=>!e.settled);
+  const cnt = document.getElementById('esCnt');
+  if(cnt) cnt.textContent = active.length;
+  const strip = document.getElementById('esStrip');
+  if(strip) strip.classList.toggle('on', active.length>0);
+  const list = document.getElementById('esList');
+  if(!list) return;
+  if(!active.length){ list.innerHTML=''; return; }
+  const now=Date.now();
+  list.innerHTML=active.map(e=>{
+    const ms=Math.max(0,e.releaseAt-now);
+    const h=Math.floor(ms/3600000),m=Math.floor((ms%3600000)/60000);
+    return '<div class="es-row"><div class="es-ico">'+e.emoji+'</div><div class="es-inf"><div class="es-nm">'+esc(e.name)+'</div><div class="es-meta">Seller: '+usd(e.seller)+' &middot; Fee: '+usd(e.fee)+'</div></div><div class="es-time">'+h+'h '+m+'m<small>until release</small></div></div>';
+  }).join('');
+}
+setInterval(refreshWallet,30000);
+
+/* ══════════════ TELEGRAM WEBAPP SDK ══════════════ */
+function initTG(){
+  try{
+    const tg=window.Telegram&&window.Telegram.WebApp;
+    if(tg&&tg.initDataUnsafe&&tg.initDataUnsafe.user){
+      tg.ready();tg.expand();
+      const u=tg.initDataUnsafe.user;
+      const nm=[u.first_name,u.last_name].filter(Boolean).join(" ")||u.username||"User";
+      $$("tgAv").textContent=(nm.charAt(0)||"U").toUpperCase();
+      $$("tgNm").textContent=nm;
+      $$("tgId").textContent=(u.username?"@"+u.username+"  ·  ":"")+"ID: "+u.id;
+      const b=$$("tgBadge");b.textContent="✓ Verified";b.className="tg-badge live";
+      // Pre-fill seller TG in listing form
+      if(u.username)$$("selTg").value="@"+u.username;
+    } else {
+      $$("tgAv").textContent="G";
+      $$("tgNm").textContent="Guest User";
+      $$("tgId").textContent="Open in Telegram for full access";
+      const b=$$("tgBadge");b.textContent="⚡ Guest Mode";b.className="tg-badge guest";
+    }
+  } catch(_){
+    $$("tgNm").textContent="Guest";
+    $$("tgBadge").className="tg-badge guest";
+    $$("tgBadge").textContent="⚡ Guest";
+  }
+}
+
+/* ══════════════ TELEGRAM API LOOKUP ══════════════
+   1. Direct api.telegram.org   (works in Telegram Mini App)
+   2. corsproxy.io              (browser CORS proxy)
+   3. api.codetabs.com          (backup proxy)
+   4. telegramdb.org            (public DB - no token, no CORS)
+══════════════════════════════════════════════════ */
+async function sf(url,ms=7000){
+  const ac=new AbortController();
+  const t=setTimeout(()=>ac.abort(),ms);
+  try{const r=await fetch(url,{signal:ac.signal});clearTimeout(t);return r;}
+  catch(e){clearTimeout(t);throw e;}
+}
+
+async function tgDirect(method,params){
+  const qs=new URLSearchParams(params).toString();
+  const r=await sf(`https://api.telegram.org/bot${TG_BOT}/${method}?${qs}`);
+  if(!r.ok)throw new Error("HTTP "+r.status);
+  const d=await r.json();if(!d.ok)throw new Error(d.description||"TG error");
+  return d.result;
+}
+
+async function tgProxy(method,params){
+  const qs=new URLSearchParams(params).toString();
+  const base=`https://api.telegram.org/bot${TG_BOT}/${method}?${qs}`;
+  const enc=encodeURIComponent(base);
+  const urls=[
+    `https://corsproxy.io/?${enc}`,
+    `https://api.codetabs.com/v1/proxy?quest=${enc}`,
+    `https://thingproxy.freeboard.io/fetch/${base}`
+  ];
+  let last;
+  for(const url of urls){
+    try{
+      const r=await sf(url,8000);if(!r.ok)throw new Error("HTTP "+r.status);
+      const txt=await r.text();let d;
+      try{d=JSON.parse(txt);}catch{throw new Error("bad JSON");}
+      if(d&&typeof d.contents==="string"){try{d=JSON.parse(d.contents);}catch{}}
+      if(!d.ok)throw new Error(d.description||"TG error");
+      return d.result;
+    }catch(e){
+      last=e;
+      // Stop if TG itself rejected (not network fail)
+      const m=e.message||"";
+      if(!m.includes("HTTP 0")&&!m.includes("fetch")&&!m.includes("Failed")&&
+         !m.includes("abort")&&!m.includes("JSON")&&!m.includes("network")&&!m.includes("Load"))
+        throw e;
+    }
+  }
+  throw last||new Error("All proxies failed");
+}
+
+async function tgDbLookup(u){
+  const r=await sf(`https://telegramdb.org/api/v1/channel/${u.toLowerCase()}`,6000);
+  if(!r.ok)throw new Error("Not in telegramdb");
+  const d=await r.json();
+  return{
+    chat:{title:d.title||u,username:d.username||u,description:d.about||"",type:"channel",linked_chat_id:null},
+    count:d.participants_count||d.members||0
+  };
+}
+
+async function lookupCh(username){
+  // Try API (direct then proxy)
+  try{
+    const [chat,count]=await Promise.all([
+      tgDirect("getChat",{chat_id:"@"+username}).catch(()=>tgProxy("getChat",{chat_id:"@"+username})),
+      tgDirect("getChatMemberCount",{chat_id:"@"+username}).catch(()=>tgProxy("getChatMemberCount",{chat_id:"@"+username}))
+    ]);
+    return{chat,count,src:"api"};
+  }catch(apiErr){
+    try{const db=await tgDbLookup(username);return{...db,src:"db"};}
+    catch{throw apiErr;}
+  }
+}
+
+function cleanUser(raw){const s=String(raw||"").trim().replace(/^@/,"");return/^[a-zA-Z0-9_]{5,32}$/.test(s)?s:null;}
+
+/* ══════════════ CHANNEL LOOKUP ══════════════ */
+let verCh=null,manMode=false;
+
+async function doLookup(){
+  const raw=$$("tgUser").value;
+  const btn=$$("lkBtn");
+  clrErr("userErr");$$("chPrev").classList.remove("on");setApiSt("","");
+  verCh=null;updNxBtn();
+  const un=cleanUser(raw);
+  if(!un){showErr("userErr","Invalid username. Use 5-32 chars: letters, numbers, underscores.");return;}
+  btn.classList.add("ld");btn.disabled=true;
+  setApiSt("inf","⏳ Connecting to Telegram…");
+  try{
+    const{chat,count,src}=await lookupCh(un);
+    if(chat.type!=="channel")throw new Error(`This is a ${chat.type} - only public channels.`);
+    const nm=String(chat.title||"").slice(0,120);
+    const usr=String(chat.username||un).slice(0,32);
+    const desc=String(chat.description||"").slice(0,500);
+    $$("pvNm").textContent=nm;
+    $$("pvUn").textContent="@"+usr;
+    $$("pvDesc").textContent=desc||"No description.";
+    $$("pvSubs").textContent=fmtN(count);
+    $$("pvType").textContent=String(chat.type).charAt(0).toUpperCase()+String(chat.type).slice(1);
+    $$("pvLnk").textContent=chat.linked_chat_id?"Yes":"No";
+    $$("pvChips").innerHTML=`<span class="chip chip-b">✓ Public</span>`+(count>=10000?`<span class="chip chip-g">⭐ ${fmtN(count)}</span>`:"");
+    $$("chPrev").classList.add("on");
+    const srcTxt=src==="db"?" (via public database)":"";
+    setApiSt("ok","✅ Verified  -  "+count.toLocaleString()+" members"+srcTxt+".");
+    $$("lTitle").value=nm;if(desc)$$("lDesc").value=desc;
+    verCh={username:usr,name:nm,desc,members:count,verified:true};
+    manMode=false;updNxBtn();
+  }catch(err){
+    let msg=String(err.message||"");
+    const ml=msg.toLowerCase();
+    if(ml.includes("chat not found"))      msg="Channel not found. Check the username is public and correct.";
+    else if(ml.includes("unauthorized"))   msg="Bot token invalid - revoke and replace in @BotFather.";
+    else if(ml.includes("forbidden"))      msg="Bot can't access this channel. Add the bot as a member.";
+    else if(ml.includes("not a channel"))  msg=msg;
+    else                                    msg="API unreachable in browser (CORS). Use manual entry below.";
+    setApiSt("er","❌ "+msg);verCh=null;updNxBtn();
+  }finally{btn.classList.remove("ld");btn.disabled=false;}
+}
+
+function getManData(){
+  return{name:($$("manNm").value||"").trim(),user:cleanUser($$("manUsr").value||""),subs:parseInt($$("manSubs").value)||0};
+}
+function updNxBtn(){
+  const btn=document.getElementById('btnNx');
+  if(!btn) return;
+  if(curStep!==1){btn.disabled=false;return;}
+  if(verCh){btn.disabled=false;return;}
+  if(document.getElementById('manSec') && document.getElementById('manSec').classList.contains('on')){
+    const{name,user,subs}=getManData();
+    btn.disabled=!(name&&user&&subs>0);
+  } else {
+    btn.disabled=true;
+  }
+}
+["manNm","manUsr","manSubs"].forEach(id=>{const el=$$(id);if(el)el.addEventListener("input",updNxBtn);});
+
+/* ══════════════ BUY MODAL ══════════════ */
+let buyTgt=null;
+function openBuyModal(ch){if(!ch)return;buyTgt=ch;renderBuyModal();$$("buyModal").classList.add("open");}
+
+function renderBuyModal(){
+  const c=buyTgt;const price=c.price;const fee=+(price*FEE).toFixed(2);const seller=+(price-fee).toFixed(2);
+  const canBuy=W.usdt>=price;
+  const relT=new Date(Date.now()+ESC_MS).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  $$("buyBody").innerHTML=`
+    <div class="bm-ch"><div class="bm-av" style="background:${c.bg}">${c.emoji}</div><div><div class="bm-nm">${esc(c.name)}</div><div class="bm-hn">${esc(c.handle)} · ${fmtN(c.subs)} members</div></div></div>
+    <div class="bm-grid">
+      <div class="bm-cell"><div class="bm-cl">Total Price</div><div class="bm-cv bl">${usd(price)}</div></div>
+      <div class="bm-cell"><div class="bm-cl">Platform Fee (10%)</div><div class="bm-cv go">${usd(fee)}</div></div>
+      <div class="bm-cell"><div class="bm-cl">Seller Receives</div><div class="bm-cv gr">${usd(seller)}</div></div>
+      <div class="bm-cell"><div class="bm-cl">Release Time</div><div class="bm-cv" style="font-size:.74rem">${relT} +24h</div></div>
+    </div>
+    <div class="bm-body">
+      <div class="bm-tl">
+        <div class="bm-step"><div class="bm-dot dn">✓</div><div class="bm-sb"><div class="bm-st">Funds Locked in Escrow</div><div class="bm-ss">${usd(price)} USDT locked  -  neither party can access until settlement.</div></div></div>
+        <div class="bm-step"><div class="bm-dot pd">⏳</div><div class="bm-sb"><div class="bm-st">24-Hour Review Period</div><div class="bm-ss">Seller transfers channel ownership. Verify access within 24h.</div></div></div>
+        <div class="bm-step"><div class="bm-dot ft">3</div><div class="bm-sb"><div class="bm-st">Auto Settlement</div><div class="bm-ss">${usd(seller)} → Seller · ${usd(fee)} → ChannelMart broker.</div></div></div>
+      </div>
+      <div class="bm-warn">⚠️ Funds are locked for exactly 24 hours. Raise disputes via support within this window.</div>
+      <div class="bm-balrow">
+        <div class="bm-bi"><div class="bm-bl">Your Balance</div><div class="bm-bv">${usd(W.usdt)}</div></div>
+        <div class="bm-bi"><div class="bm-bl">Required</div><div class="bm-bv">${usd(price)}</div></div>
+        <span class="bm-st2 ${canBuy?"ok":"lw"}">${canBuy?"✓ Sufficient":"✗ Insufficient"}</span>
+      </div>
+      <button class="btn-lock" id="btnLock" ${canBuy?"":"disabled"} onclick="confirmBuy()">
+        ${canBuy?"🔒 Lock Funds & Confirm Purchase":"⚠️ Insufficient Balance  -  Deposit First"}
+      </button>
+    </div>`;
+}
+
+function confirmBuy(){
+  const c=buyTgt;if(!c)return;
+  const price=c.price,fee=+(price*FEE).toFixed(2),seller=+(price-fee).toFixed(2);
+  W.usdt-=price;W.escrow+=price;
+  const entry={id:"ESC-"+Date.now(),name:c.name,emoji:c.emoji,total:price,fee,seller,lockedAt:Date.now(),releaseAt:Date.now()+ESC_MS,settled:false};
+  W.escrows.push(entry);refreshWallet();
+  const rel=new Date(entry.releaseAt).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+  $$("buyBody").innerHTML=`
+    <div class="bm-body" style="text-align:center;padding-top:6px">
+      <div style="font-size:46px;margin-bottom:12px;animation:bi .5s ease">🔒</div>
+      <h2 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:7px">Funds Locked!</h2>
+      <p style="color:var(--text2);font-size:.87rem;max-width:290px;margin:0 auto 14px;line-height:1.6">${usd(price)} USDT in escrow for <strong>${esc(c.name)}</strong>. Auto-settles at <strong>${rel}</strong> tomorrow.</p>
+      <div style="font-family:monospace;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:5px 13px;font-size:.78rem;color:var(--cyan);display:inline-block;margin-bottom:16px">${entry.id}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:18px">
+        <div class="bm-cell"><div class="bm-cl">Seller Gets</div><div class="bm-cv gr">${usd(seller)}</div></div>
+        <div class="bm-cell"><div class="bm-cl">Platform Fee</div><div class="bm-cv go">${usd(fee)}</div></div>
+      </div>
+      <button class="btn btn-p" style="margin:0 auto" onclick="$$('buyModal').classList.remove('open')">Done</button>
+    </div>`;
+}
+
+/* ══════════════ WITHDRAW MODAL ══════════════ */
+function openWdModal(){ ndTab("wallet"); ndWalletTab("wdr"); openNav(); } // repurposed - opens sidebar
+
+function renderWdModal(){
+  const isThu=new Date().getDay()===4;
+  const rem=Math.max(0,WD_MAX-W.dailyOut);
+  const pct=Math.min(100,(W.dailyOut/WD_MAX)*100);
+  const today=new Date();
+  const dTo=((4-today.getDay()+7)%7)||7;
+  const nextThu=new Date(today);nextThu.setDate(today.getDate()+dTo);
+  const el=$$("wdBody");
+  if(!isThu){
+    el.innerHTML=`<div class="wd-body"><div class="wd-lkd"><div class="wd-li">🔒</div><span class="day-pill dp-lock">✗ Locked Today</span><h3>Thursdays Only</h3><p>Withdrawals are processed exclusively on Thursdays to protect all marketplace participants.</p><span class="wd-next">Next window: ${nextThu.toLocaleDateString([],{weekday:"long",month:"short",day:"numeric"})}</span><p style="margin-top:12px;font-size:.72rem;color:var(--text3)">Limits: min ${usd(WD_MIN)} · max ${usd(WD_MAX)} per day</p></div></div>`;
+    return;
+  }
+  el.innerHTML=`
+    <div class="wd-body">
+      <span class="day-pill dp-open">✓ Withdrawal Window Open  -  Thursday</span>
+      <div class="wd-lbar"><div class="wd-lh"><span>Daily Used</span><span>${usd(W.dailyOut)} / ${usd(WD_MAX)}</span></div><div class="wd-tr"><div class="wd-fl" style="width:${pct}%"></div></div></div>
+      <div class="wd-brow">
+        <div class="wd-bc"><div class="wd-bl">Available</div><div class="wd-bv" style="color:var(--green)">${usd(W.usdt)}</div></div>
+        <div class="wd-bc"><div class="wd-bl">Remaining Limit</div><div class="wd-bv" style="color:var(--blue)">${usd(rem)}</div></div>
+      </div>
+      <div class="wd-iw"><span class="cur">$</span><input class="wd-inp" id="wdAmt" type="number" min="${WD_MIN}" max="${Math.min(rem,W.usdt)}" step="1" placeholder="0.00" oninput="onWdInp()"></div>
+      <div class="wd-pre">${[10,50,100,250,500].filter(a=>a<=Math.min(rem,W.usdt)).map(a=>`<button class="wp" onclick="setWd(${a},this)">${usd(a)}</button>`).join("")}</div>
+      <div class="wd-err" id="wdErr"></div>
+      <button class="btn-cwd" id="btnCwd" disabled onclick="confirmWd()">↑ Confirm Withdrawal</button>
+      <p style="font-size:.7rem;color:var(--text3);margin-top:8px;text-align:center">Min ${usd(WD_MIN)} · Max ${usd(Math.min(rem,W.usdt))} today · Sent to Telegram Wallet</p>
+    </div>`;
+}
+
+function setWd(v,el){
+  const inp=document.getElementById('wdAmt');
+  if(inp) inp.value=v;
+  document.querySelectorAll('.wp').forEach(b=>b.classList.remove('on'));
+  if(el) el.classList.add('on');
+  onWdInp();
+}
+
+function onWdInp(){
+  const inp=document.getElementById('wdAmt');
+  const btn=document.getElementById('btnCwd');
+  const err=document.getElementById('wdErr');
+  if(!inp||!btn) return;
+  const amt=parseFloat(inp.value)||0;
+  const rem=Math.max(0,WD_MAX-W.dailyOut);
+  let msg='';
+  if(amt<WD_MIN)      msg='Minimum is '+usd(WD_MIN);
+  else if(amt>W.usdt) msg='Insufficient balance';
+  else if(amt>rem)    msg='Daily limit reached. Max: '+usd(rem);
+  if(err){err.textContent=msg;}
+  btn.disabled=(!!msg||amt<=0);
+}
+
+function confirmWd(){
+  const amt=parseFloat($$("wdAmt").value)||0;const rem=Math.max(0,WD_MAX-W.dailyOut);
+  if(amt<WD_MIN||amt>Math.min(rem,W.usdt))return;
+  W.usdt-=amt;W.dailyOut+=amt;refreshWallet();
+  $$("wdBody").innerHTML=`<div class="wd-body" style="text-align:center"><div style="font-size:42px;margin-bottom:10px;animation:bi .5s ease">✅</div><h3 style="font-family:'Syne',sans-serif;font-weight:700;margin-bottom:7px">Withdrawal Submitted</h3><p style="color:var(--text2);font-size:.85rem;line-height:1.5">${usd(amt)} USDT sent to your Telegram Wallet.<br>Processing: 1-3 hours.</p><div style="font-family:monospace;background:var(--bg3);border:1px solid var(--border2);border-radius:var(--rs);padding:5px 13px;font-size:.78rem;color:var(--cyan);display:inline-block;margin:12px auto">WD-${Date.now()}</div><br><button class="btn btn-p" style="margin:0 auto" onclick="$$('wdModal').classList.remove('open')">Done</button></div>`;
+}
+
+/* ══════════════ CHANNELS DATA ══════════════ */
+const CH=[
+  {id:1,name:"CryptoWhale Insider",handle:"@cryptowhale",emoji:"🐋",bg:"linear-gradient(135deg,#1a2a4a,#0d1b30)",cat:"crypto",subs:284000,er:6.2,growth:"+3.8%",price:18500,boosted:true,verified:true,tags:["DeFi","NFT","Trading"],listed:"2d ago",desc:"Premium DeFi signals and alpha leaks. 6+ years of consistent performance."},
+  {id:2,name:"TechPulse Daily",handle:"@techpulsed",emoji:"⚡",bg:"linear-gradient(135deg,#1a1a3a,#0e0e2e)",cat:"tech",subs:152000,er:8.1,growth:"+2.1%",price:9200,boosted:true,verified:true,tags:["AI","Gadgets","Startups"],listed:"5d ago",desc:"Breaking tech news, AI updates, and startup funding rounds."},
+  {id:3,name:"World News Now",handle:"@worldnewsnow",emoji:"🌍",bg:"linear-gradient(135deg,#1a2e1a,#0d1a0d)",cat:"news",subs:612000,er:4.3,growth:"-0.5%",price:34000,boosted:false,verified:true,tags:["Breaking","Politics"],listed:"1d ago",desc:"Verified global news with 600K+ subscribers."},
+  {id:4,name:"GameZone HQ",handle:"@gamezonehq",emoji:"🎮",bg:"linear-gradient(135deg,#2a1a3a,#1a0d2e)",cat:"gaming",subs:89000,er:11.4,growth:"+5.2%",price:4800,boosted:true,verified:false,tags:["Esports","Reviews"],listed:"3d ago",desc:"Fast-growing gaming channel with a young, highly active demographic."},
+  {id:5,name:"EduMasters Pro",handle:"@edumasters",emoji:"📚",bg:"linear-gradient(135deg,#1a2a2a,#0d1a1a)",cat:"education",subs:47000,er:9.7,growth:"+1.3%",price:2100,boosted:false,verified:true,tags:["Courses","Exams"],listed:"1w ago",desc:"Curated academic resources. Steady organic growth, zero paid traffic."},
+  {id:6,name:"Cinema Vault",handle:"@cinemavault",emoji:"🎬",bg:"linear-gradient(135deg,#2a1a1a,#1a0d0d)",cat:"entertainment",subs:193000,er:7.5,growth:"+0.9%",price:11400,boosted:false,verified:false,tags:["Movies","Reviews"],listed:"4d ago",desc:"Curated movie reviews. Loyal base, high CTR on external links."},
+  {id:7,name:"Bitcoin Oracle",handle:"@btcoracle",emoji:"₿",bg:"linear-gradient(135deg,#2a2010,#1a1408)",cat:"crypto",subs:378000,er:5.8,growth:"+4.4%",price:27000,boosted:true,verified:true,tags:["BTC","Signals","Trading"],listed:"6h ago",desc:"On-chain analytics and BTC price signals."},
+  {id:8,name:"Dev Dispatch",handle:"@devdispatch",emoji:"💻",bg:"linear-gradient(135deg,#0e1a2e,#080f1a)",cat:"tech",subs:64000,er:12.3,growth:"+6.1%",price:3300,boosted:false,verified:true,tags:["Web3","OSS","Code"],listed:"2d ago",desc:"Daily OSS highlights for 60K+ developers."},
+  {id:9,name:"BreakingAlert",handle:"@breakingalert",emoji:"🚨",bg:"linear-gradient(135deg,#2e1a0e,#1a0e08)",cat:"news",subs:420000,er:3.9,growth:"+1.7%",price:22000,boosted:false,verified:true,tags:["News","Live"],listed:"8h ago",desc:"Real-time breaking news alerts. Clean record, no fake subscribers."},
+  {id:10,name:"ProGamer Arena",handle:"@progamerarena",emoji:"🏆",bg:"linear-gradient(135deg,#1a0e2e,#110820)",cat:"gaming",subs:135000,er:13.6,growth:"+8.2%",price:7600,boosted:true,verified:true,tags:["FPS","Strategy"],listed:"1d ago",desc:"Competitive gaming. 135K subs, 13.6% ER."},
+  {id:11,name:"MindGrowth Hub",handle:"@mindgrowth",emoji:"🧠",bg:"linear-gradient(135deg,#0e1e2a,#08111a)",cat:"education",subs:58000,er:10.1,growth:"+2.8%",price:2900,boosted:false,verified:false,tags:["Psychology","Self-dev"],listed:"5d ago",desc:"Psychology and self-development. Highly engaged niche audience."},
+  {id:12,name:"SeriesAddict",handle:"@seriesaddict",emoji:"📺",bg:"linear-gradient(135deg,#2a0e1a,#1a0810)",cat:"entertainment",subs:267000,er:6.8,growth:"-0.2%",price:15200,boosted:false,verified:true,tags:["Netflix","HBO"],listed:"2d ago",desc:"Netflix and HBO reviews. Established community, zero bots."},
+  {id:13,name:"AltCoin Hunter",handle:"@altcoinhunter",emoji:"🔭",bg:"linear-gradient(135deg,#0e2a1a,#081a10)",cat:"crypto",subs:91000,er:7.2,growth:"+9.4%",price:5500,boosted:false,verified:false,tags:["Altcoins","Gems"],listed:"3d ago",desc:"Low-cap altcoin discovery. 9.4% monthly growth."},
+  {id:14,name:"Silicon Valley Insider",handle:"@svinsider",emoji:"🏔",bg:"linear-gradient(135deg,#1a1a2a,#0e0e1a)",cat:"tech",subs:223000,er:9.3,growth:"+3.3%",price:13800,boosted:true,verified:true,tags:["Startups","VC","Tech"],listed:"1d ago",desc:"Startup funding news and VC deal flow."},
+  {id:15,name:"Meme Galaxy",handle:"@memegalaxy",emoji:"😂",bg:"linear-gradient(135deg,#2a2a0e,#1a1a08)",cat:"entertainment",subs:544000,er:15.2,growth:"+12.7%",price:31000,boosted:true,verified:true,tags:["Memes","Viral","Fun"],listed:"12h ago",desc:"544K subscribers, 15.2% ER. Most engaged entertainment channel."},
+  {id:16,name:"Science Frontier",handle:"@scifrontier",emoji:"🔬",bg:"linear-gradient(135deg,#0e1a2a,#08111a)",cat:"education",subs:82000,er:8.9,growth:"+1.1%",price:4200,boosted:false,verified:true,tags:["Physics","Biology"],listed:"6d ago",desc:"Science communication covering physics and space."},
+];
+
+/* ══════════════ FILTER STATE ══════════════ */
+let ST={cat:"all",pMin:0,pMax:50000,subs:"all",q:"",sort:"featured",view:"grid"};
+
+function matchSubs(n,f){if(f==="all")return true;if(f==="1k")return n>=1000&&n<10000;if(f==="10k")return n>=10000&&n<100000;if(f==="100k")return n>=100000&&n<500000;if(f==="500k")return n>=500000;return true;}
+
+function applyFilters(data){
+  let d=[...data];
+  if(ST.cat!=="all")d=d.filter(c=>c.cat===ST.cat);
+  d=d.filter(c=>c.price>=ST.pMin&&c.price<=ST.pMax);
+  d=d.filter(c=>matchSubs(c.subs,ST.subs));
+  if(ST.q){const q=ST.q.toLowerCase();d=d.filter(c=>c.name.toLowerCase().includes(q)||c.handle.includes(q)||c.tags.some(t=>t.toLowerCase().includes(q)));}
+  const sorts={featured:(a,b)=>b.boosted-a.boosted,"price-asc":(a,b)=>a.price-b.price,"price-desc":(a,b)=>b.price-a.price,"subs-desc":(a,b)=>b.subs-a.subs,"er-desc":(a,b)=>b.er-a.er,newest:(a,b)=>b.id-a.id};
+  if(sorts[ST.sort])d.sort(sorts[ST.sort]);
+  return d;
+}
+
+function renderCards(data){
+  const g=$$("grid");g.classList.add("flt");
+  setTimeout(()=>{
+    $$("resNum").textContent=data.length;
+    if(!data.length){g.innerHTML=`<div class="empty"><div class="ei">🔍</div><h3>No channels found</h3><p>Try adjusting your filters.</p></div>`;}
+    else g.innerHTML=data.map((c,i)=>`
+      <div class="card${c.boosted?" bst":""}" style="animation-delay:${i*.04}s">
+        <div class="c-hdr">
+          <div class="c-av" style="background:${c.bg}">${c.emoji}${c.verified?`<div class="vf">✓</div>`:""}</div>
+          <div class="c-ttl"><div class="c-nm">${esc(c.name)}</div><div class="c-hn">${esc(c.handle)}${c.live?`<span class="live-badge"><span class="ldot"></span>LIVE</span>`:""}</div></div>
+          ${c.boosted?`<div class="bst-badge">⚡ Boosted</div>`:""}
+        </div>
+        ${c.desc?`<div class="c-desc">${esc(c.desc)}</div>`:""}
+        <div class="c-meta">
+          <div class="mi"><span class="ml">Subscribers</span><span class="mv">${fmtN(c.subs)}</span></div>
+          <div class="mi"><span class="ml">30d Growth</span><span class="mv ${c.growth.startsWith("+")?'up':'dn'}">${esc(c.growth)}</span></div>
+          <div class="mi"><span class="ml">Category</span><span class="mv" style="font-size:.8rem;text-transform:capitalize">${esc(c.cat)}</span></div>
+          <div class="mi"><span class="ml">Listed</span><span class="mv" style="font-size:.8rem">${esc(c.listed)}</span></div>
+        </div>
+        <div class="er-bar"><div class="er-lbl"><span>Engagement Rate</span><span>${c.er}%</span></div><div class="er-track"><div class="er-fill" style="width:${Math.min(c.er*5,100)}%"></div></div></div>
+        <div class="c-tags">${c.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join("")}</div>
+        <div class="c-foot">
+          <div><div class="c-price">${fmtP(c.price)}</div><div class="price-u">asking price</div></div>
+          <button class="buy-btn" onclick="event.stopPropagation();openBuyModal(CH.find(x=>x.id===${c.id}))">Buy Now</button>
+        </div>
+      </div>`).join("");
+    g.classList.remove("flt");g.classList.toggle("lv",ST.view==="list");
+  },90);
+}
+
+function renderAF(){
+  const tags=[];
+  if(ST.cat!=="all")tags.push({l:"Category: "+ST.cat,c:()=>{ST.cat="all";updCats();refresh();}});
+  if(ST.pMin>0||ST.pMax<50000)tags.push({l:`Price: ${fmtP(ST.pMin)} - ${fmtP(ST.pMax)}`,c:()=>{ST.pMin=0;ST.pMax=50000;$$("rangeMin").value=0;$$("rangeMax").value=50000;updRng();refresh();}});
+  if(ST.subs!=="all")tags.push({l:"Subs: "+ST.subs,c:()=>{ST.subs="all";document.querySelector("[name=subs][value=all]").checked=true;refresh();}});
+  if(ST.q)tags.push({l:`"${ST.q}"`,c:()=>{ST.q="";$$("searchInp").value="";refresh();}});
+  $$("af").innerHTML=tags.map((t,i)=>`<div class="ftag">${esc(t.l)}<button onclick="_ft[${i}]()">✕</button></div>`).join("");
+  window._ft=tags.map(t=>t.c);
+}
+function updCats(){document.querySelectorAll(".cat-btn").forEach(b=>b.classList.toggle("active",b.dataset.cat===ST.cat));}
+function updRng(){
+  const mn=+$$("rangeMin").value,mx=+$$("rangeMax").value;
+  $$("rngFill").style.cssText=`left:${(mn/50000)*100}%;width:${((mx-mn)/50000)*100}%`;
+  $$("rngMin").textContent=fmtP(mn);$$("rngMax").textContent=fmtP(mx);
+}
+function refresh(){renderCards(applyFilters(CH));renderAF();}
+
+/* ══════════════ LISTING MODAL STEPS ══════════════ */
+let curStep=1;
+function goStep(n){
+  for(let i=1;i<=5;i++){
+    $$(`p${i}`).classList.remove("active");
+    const si=$$(`si${i}`),sd=$$(`sd${i}`);
+    si.classList.remove("active","done");
+    if(i<n){si.classList.add("done");sd.textContent="✓";}
+    else if(i===n){si.classList.add("active");sd.textContent=i;}
+    else sd.textContent=i;
+  }
+  $$(`p${n}`).classList.add("active");curStep=n;
+  $$("stepNote").textContent=`Step ${n} of 5`;
+  $$("btnBk").style.display=n>1?"inline-flex":"none";
+  const nx=$$("btnNx");nx.className="btn btn-nx btn-p";
+  if(n===5){nx.textContent="✅ Submit Listing";nx.classList.add("btn-sub");}
+  else nx.textContent="Continue →";
+  updNxBtn();
+}
+
+function validateStep(n){
+  if(n===1){
+    if(verCh)return true;
+    if($$("manSec").classList.contains("on")){
+      const{name,user,subs}=getManData();
+      if(!name||!user||subs<=0){showErr("userErr","Fill all manual fields.");return false;}
+      verCh={username:user,name,desc:"",members:subs,verified:false};
+      manMode=true;$$("lTitle").value=name;return true;
+    }
+    setApiSt("er","❌ Verify your channel or use manual entry below.");return false;
+  }
+  if(n===2){
+    let ok=true;
+    if(!$$("lTitle").value.trim()){showErr("titleErr","Enter a title.");ok=false;}else clrErr("titleErr");
+    if(!$$("lDesc").value.trim()){showErr("descErr","Enter a description.");ok=false;}else clrErr("descErr");
+    if(!$$("lCat").value){showErr("catErr","Select a category.");ok=false;}else clrErr("catErr");
+    return ok;
+  }
+  if(n===3){const p=parseFloat($$("lPrice").value);if(!p||p<50){showErr("priceErr","Min $50.");return false;}clrErr("priceErr");return true;}
+  if(n===4){if(!$$("selTg").value.trim()){showErr("tgErr","Enter your Telegram username.");return false;}clrErr("tgErr");return true;}
+  return true;
+}
+
+function buildSum(){
+  const v=verCh||{};const price=parseFloat($$("lPrice").value)||0;const boost=$$("lBoost").checked;
+  const rows=[{l:"Channel",v:"@"+(v.username||"-")},{l:"Verified",v:v.verified?"✅ API Verified":"⚠️ Manual"},{l:"Title",v:$$("lTitle").value||"-"},{l:"Members",v:(v.members||0).toLocaleString()},{l:"Category",v:$$("lCat").value||"-"},{l:"Contact",v:$$("selTg").value||"-"},{l:"Boost",v:boost?"⚡ Yes (+$29)":"No"},{l:"Total",v:fmtP(price+(boost?29:0)),big:true}];
+  $$("sumGrid").innerHTML=rows.map(r=>`<div class="si-cell"><div class="si-lbl">${esc(r.l)}</div><div class="si-val${r.big?" big":""}">${esc(String(r.v))}</div></div>`).join("");
+}
+
+function submitListing(){
+  for(let i=1;i<=4;i++){if(!validateStep(i))return;}
+  const v=verCh;if(!v){setApiSt("er","❌ No channel data.");return;}
+  const nc={id:Date.now(),name:v.name||v.username,handle:"@"+v.username,emoji:"📡",bg:"linear-gradient(135deg,#1e2a40,#111929)",cat:$$("lCat").value||"other",subs:v.members,er:parseFloat((4+Math.random()*8).toFixed(1)),growth:$$("lGrowth").value||"+0.0%",price:parseFloat($$("lPrice").value)||0,boosted:$$("lBoost").checked,verified:v.verified,tags:$$("lTags").value.split(",").map(t=>t.trim()).filter(Boolean).slice(0,5),listed:"Just now",desc:$$("lDesc").value.trim()||v.desc||"",live:v.verified};
+  CH.unshift(nc);refresh();
+  $$("lid").textContent="#CM-"+Math.floor(100000+Math.random()*900000);
+  $$("stepsBar").style.display="none";$$("mFoot").style.display="none";
+  for(let i=1;i<=5;i++)$$(`p${i}`).classList.remove("active");
+  $$("pSuc").classList.add("active");
+}
+
+function resetListModal(){
+  verCh=null;manMode=false;
+  ["tgUser","lTitle","lDesc","lTags","lPrice","lRev","lGrowth","selTg","selEmail","manNm","manUsr","manSubs"].forEach(id=>{const e=$$(id);if(e)e.value="";});
+  $$("lBoost").checked=false;$$("lCat").value="";
+  $$("chPrev").classList.remove("on");
+  setApiSt("","");
+  ["userErr","titleErr","descErr","catErr","priceErr","tgErr"].forEach(id=>clrErr(id));
+  $$("pSuc").classList.remove("active");
+  $$("stepsBar").style.display="flex";$$("mFoot").style.display="flex";
+  // Keep manual section open by default
+  $$("manSec").classList.add("on");
+}
+
+function openListModal(){resetListModal();$$("listModal").classList.add("open");goStep(1);}
+function closeListModal(){$$("listModal").classList.remove("open");}
+
+/* ══════════════ EVENT WIRING (deferred) ══════════════ */
+function safeOn(id,ev,fn){const e=$$(id);if(e)e.addEventListener(ev,fn);}
+
+
+
+/* ══════════════════════════════════════════════════════
+   SIDEBAR / NAV DRAWER
+══════════════════════════════════════════════════════ */
+let ndOpen = false;
+let ndUnread = 0;
+let ndTxLog = [];
+let ndNotifs = [];
+
+function openNav() {
+  $$("navDrawer").classList.add("open");
+  $$("navOverlay").classList.add("open");
+  ndOpen = true;
+  syncNdWallet();
+  syncNdUser();
+}
+function ndClose() {
+  $$("navDrawer").classList.remove("open");
+  $$("navOverlay").classList.remove("open");
+  ndOpen = false;
+}
+
+function ndTab(name) {
+  document.querySelectorAll(".nd-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
+  document.querySelectorAll(".nd-content").forEach(c => c.classList.toggle("active", c.id === "tab-" + name));
+  if (name === "wallet") { syncNdWallet(); renderTxList(); }
+  if (name === "notifs") { renderNotifList(); }
+}
+
+function syncNdUser() {
+  const nm = $$("tgNm").textContent;
+  const id = $$("tgId").textContent;
+  const av = $$("tgAv").textContent;
+  $$("ndNm").textContent = nm;
+  $$("ndId").textContent = id;
+  $$("ndAv").textContent = av;
+}
+
+function syncNdWallet(){
+  const set=(id,v)=>{const el=document.getElementById(id);if(el)el.textContent=v;};
+  set('ndWalletUsdt', usd(W.usdt));
+  set('ndWalletEsc',  usd(W.escrow));
+  set('ndWalletSub',  'Withdraw left: ' + usd(Math.max(0,WD_MAX-W.dailyOut)));
+  set('wltHdrBal',    usd(W.usdt));
+}
+
+/* ── Transaction log ── */
+function addTx(type, label, amt) {
+  ndTxLog.unshift({ type, label, amt, time: new Date() });
+  if (ndTxLog.length > 50) ndTxLog.pop();
+}
+
+function renderTxList() {
+  const el = $$("ndTxList");
+  if (!ndTxLog.length) {
+    el.innerHTML = '<div class="nd-tx-empty">No transactions yet</div>';
+    return;
+  }
+  const icons = { dep:"💵", wdr:"↑", esc:"🔒", sett:"✓" };
+  el.innerHTML = ndTxLog.map(tx => {
+    const t = tx.time;
+    const tStr = t.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"}) + " · " +
+                 t.toLocaleDateString([], {month:"short", day:"numeric"});
+    const amtClass = tx.type==="dep"||tx.type==="sett" ? "pos" : tx.type==="esc" ? "lock" : "neg";
+    const sign = tx.type==="dep"||tx.type==="sett" ? "+" : tx.type==="esc" ? "~" : "-";
+    return `<div class="nd-tx-item">
+      <div class="nd-tx-icon ${tx.type}">${icons[tx.type]||"·"}</div>
+      <div class="nd-tx-info">
+        <div class="nd-tx-label">${esc(tx.label)}</div>
+        <div class="nd-tx-time">${tStr}</div>
+      </div>
+      <div class="nd-tx-amt ${amtClass}">${sign}${usd(tx.amt)}</div>
+    </div>`;
+  }).join("");
+}
+
+/* ── Notifications ── */
+function pushNotif(type, title, body) {
+  ndNotifs.unshift({ id: Date.now(), type, title, body, time: new Date(), read: false });
+  ndUnread++;
+  updateNotifBadge();
+  if (ndOpen && $$("tab-notifs").classList.contains("active")) {
+    renderNotifList();
+  }
+}
+
+function updateNotifBadge() {
+  const show = ndUnread > 0;
+  $$("notifDot").style.display = show ? "block" : "none";
+  const b1 = $$("ndNBadge"), b2 = $$("ndNBadge2");
+  [b1, b2].forEach(b => {
+    if (!b) return;
+    b.style.display = show ? "inline-block" : "none";
+    b.textContent = ndUnread > 9 ? "9+" : ndUnread;
+  });
+}
+
+function renderNotifList() {
+  const el = $$("ndNotifList");
+  if (!ndNotifs.length) {
+    el.innerHTML = '<div class="nd-notif-empty">All caught up! No new notifications.</div>';
+    return;
+  }
+  const icons = { escrow:"🔒", deposit:"💵", withdraw:"✅", alert:"⚠️", settle:"🎉" };
+  el.innerHTML = ndNotifs.map(n => {
+    const tStr = n.time.toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+    return `<div class="nd-notif-item ${n.read?"":"unread"}" onclick="readNotif(${n.id})">
+      <div class="nd-notif-ico ${n.type}">${icons[n.type]||"🔔"}</div>
+      <div>
+        <div class="nd-notif-title">${esc(n.title)}</div>
+        <div class="nd-notif-body">${esc(n.body)}</div>
+        <div class="nd-notif-time">🕐 ${tStr}</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+function readNotif(id) {
+  const n = ndNotifs.find(x => x.id === id);
+  if (n && !n.read) { n.read = true; ndUnread = Math.max(0, ndUnread - 1); updateNotifBadge(); }
+  renderNotifList();
+}
+
+function markAllRead() {
+  ndNotifs.forEach(n => { n.read = true; });
+  ndUnread = 0;
+  updateNotifBadge();
+  renderNotifList();
+}
+
+/* ── Support ── */
+function openSupport() {
+  ndClose();
+  // Opens Telegram support bot - replace @ChannelMartSupport with real bot
+  const url = "https://t.me/ChannelMartSupport";
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.openTelegramLink(url);
+  } else {
+    window.open(url, "_blank");
+  }
+}
+
+function openHelpCenter() {
+  ndClose();
+  const url = "https://t.me/ChannelMartHelp";
+  if (window.Telegram && window.Telegram.WebApp) {
+    window.Telegram.WebApp.openTelegramLink(url);
+  } else {
+    window.open(url, "_blank");
+  }
+}
+
+/* ── Dev mode ── */
+let currentView = "buyer";
+function toggleDevMode(on) {
+  $$("devModeBody").style.display = on ? "block" : "none";
+}
+function switchView(mode) {
+  currentView = mode;
+  $$("vswBuyer").classList.toggle("active", mode === "buyer");
+  $$("vswSeller").classList.toggle("active", mode === "seller");
+  $$("devInfo").innerHTML = `Viewing as: <strong>${mode === "buyer" ? "Buyer" : "Seller"}</strong>`;
+  $$("ndModePill").textContent = mode === "buyer" ? "Buyer" : "Seller";
+  $$("ndModePill").classList.toggle("seller", mode === "seller");
+  $$("sellerModeBar").classList.toggle("on", mode === "seller");
+  ndClose();
+}
+
+/* ── Category quick filter from sidebar ── */
+function filterCat(cat) {
+  ST.cat = cat;
+  document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b.dataset.cat === cat));
+  refresh();
+  document.querySelector(".page").scrollIntoView({ behavior: "smooth" });
+}
+
+/* ── Patch wallet operations to log transactions + push notifications ── */
+const _origConfirmBuy = confirmBuy;
+window.confirmBuy = function() {
+  const c = buyTgt; if (!c) return;
+  const price = c.price, fee = +(price*FEE).toFixed(2), seller = +(price-fee).toFixed(2);
+  _origConfirmBuy();
+  // Log transaction
+  addTx("esc", "Escrow: " + c.name, price);
+  // Push notification
+  pushNotif("escrow", "🔒 Funds Locked in Escrow",
+    usd(price) + " USDT locked for: " + c.name + ". Auto-settles in 24h.");
+  renderTxList();
+  syncNdWallet();
+};
+
+const _origConfirmWd = confirmWd;
+window.confirmWd = function() {
+  const amt = parseFloat($$("wdAmt") ? $$("wdAmt").value : 0) || 0;
+  _origConfirmWd();
+  if (amt > 0) {
+    addTx("wdr", "Withdrawal to Telegram Wallet", amt);
+    pushNotif("withdraw", "✅ Withdrawal Approved",
+      usd(amt) + " USDT withdrawal request approved and sent to your Telegram Wallet.");
+    renderTxList();
+    syncNdWallet();
+  }
+};
+
+// Patch deposit button
+
+
+document.addEventListener("DOMContentLoaded", function() {
+
+  /* ---- Filter & UI events ---- */
+  // Filter events
+  $$("catList").addEventListener("click",e=>{const b=e.target.closest(".cat-btn");if(!b)return;ST.cat=b.dataset.cat;updCats();refresh();});
+  let rt;
+  ["rangeMin","rangeMax"].forEach(id=>$$(id).addEventListener("input",()=>{
+    let mn=+$$("rangeMin").value,mx=+$$("rangeMax").value;
+    if(mn>mx)id==="rangeMin"?mn=mx:mx=mn;
+    ST.pMin=mn;ST.pMax=mx;updRng();clearTimeout(rt);rt=setTimeout(refresh,280);
+  }));
+  document.querySelectorAll("[name=subs]").forEach(r=>r.addEventListener("change",()=>{ST.subs=r.value;refresh();}));
+  safeOn("sortSel","change",e=>{ST.sort=e.target.value;refresh();});
+  let st;safeOn("searchInp","input",e=>{ST.q=e.target.value.trim();clearTimeout(st);st=setTimeout(refresh,230);});
+  safeOn("gridBtn","click",()=>{ST.view="grid";$$("gridBtn").classList.add("on");$$("listBtn").classList.remove("on");$$("grid").classList.remove("lv");});
+  safeOn("listBtn","click",()=>{ST.view="list";$$("listBtn").classList.add("on");$$("gridBtn").classList.remove("on");$$("grid").classList.add("lv");});
+  safeOn("clrFilters","click",()=>{ST={cat:"all",pMin:0,pMax:50000,subs:"all",q:"",sort:"featured",view:ST.view};updCats();$$("rangeMin").value=0;$$("rangeMax").value=50000;updRng();document.querySelector("[name=subs][value=all]").checked=true;$$("sortSel").value="featured";$$("searchInp").value="";refresh();});
+  safeOn("mobFlt","click",()=>{$$("sidebar").classList.add("open");$$("sbOv").classList.add("open");});
+  safeOn("sbOv","click",()=>{$$("sidebar").classList.remove("open");$$("sbOv").classList.remove("open");});
+
+  // Listing modal
+  safeOn("openListingBtn","click",openListModal);
+  safeOn("closeListModal","click",closeListModal);
+  safeOn("listModal","click",e=>{if(e.target===$$("listModal"))closeListModal();});
+  safeOn("lkBtn","click",doLookup);
+  safeOn("tgUser","keydown",e=>{if(e.key==="Enter")doLookup();});
+  safeOn("btnNx","click",()=>{if(curStep===5){submitListing();return;}if(!validateStep(curStep))return;if(curStep===4)buildSum();goStep(curStep+1);});
+  safeOn("btnBk","click",()=>{if(curStep>1)goStep(curStep-1);});
+  safeOn("viewListBtn","click",closeListModal);
+  safeOn("manTgl","click",()=>{
+    const s=$$("manSec");const on=s.classList.toggle("on");
+    $$("manTgl").textContent=on?"🔼 Hide manual entry":"✏️ Enter channel details manually (instant, no API needed)";
+    updNxBtn();
+  });
+  document.querySelectorAll(".pp").forEach(b=>b.addEventListener("click",()=>{$$("lPrice").value=b.dataset.p;document.querySelectorAll(".pp").forEach(x=>x.classList.remove("on"));b.classList.add("on");}));
+
+  // Buy modal
+  safeOn("closeBuyModal","click",()=>$$("buyModal").classList.remove("open"));
+  safeOn("buyModal","click",e=>{if(e.target===$$("buyModal"))$$("buyModal").classList.remove("open");});
+
+  // Withdraw modal
+  // wdModal removed - withdrawal is now inline in sidebar wallet tab
+
+  // Wallet actions
+  // depositBtn removed from front screen - deposits handled in wallet modal
+  // withdrawBtn removed from front screen
+  // walletBar removed from front screen - wallet now in dedicated modal
+  safeOn("walletModalBtn","click",function(){ openWltModal("dep"); });
+  safeOn("closeWltModal","click",closeWltModal);
+  safeOn("wltModal","click",function(e){ if(e.target===document.getElementById("wltModal")) closeWltModal(); });
+  safeOn("signInBtn","click",()=>{const b=$$("signInBtn");b.textContent="✓ Signed In";b.style.color="var(--green)";});
+
+  // Init
+  initTG();
+  updRng();
+  refreshWallet();
+  refresh();
+
+  /* ---- Sidebar / Nav events ---- */
+  // Nav drawer open/close
+  safeOn("hamBtn", "click", openNav);
+  safeOn("navOverlay", "click", ndClose);
+  safeOn("closeNav", "click", ndClose);
+
+  // Notification bell opens sidebar on notifs tab
+  safeOn("notifBtn", "click", () => { openNav(); ndTab("notifs"); });
+
+  // Wire nd wallet buttons to existing modal openers
+  // ndDepBtn replaced by inline deposit panel in sidebar
+
+  // ndWdrBtn replaced by inline ndWalletTab withdrawal panel
+
+  // Push a welcome notification on load
+  setTimeout(() => {
+    pushNotif("alert", "👋 Welcome to ChannelMart",
+      "Your wallet is ready. Browse channels, make secure escrow purchases, and list your own.");
+  }, 1500);
+
+});
+
+
+/* ══════════════════════════════════════════════════════
+   INLINE WALLET TAB FUNCTIONS
+══════════════════════════════════════════════════════ */
+
+/* Switch between Deposit / Withdraw sub-tabs */
+function ndWalletTab(tab) {
+  ['dep','wdr'].forEach(t => {
+    document.getElementById('ndAt' + t.charAt(0).toUpperCase() + t.slice(1))
+      .classList.toggle('active', t === tab);
+    document.getElementById('ndPanel' + t.charAt(0).toUpperCase() + t.slice(1))
+      .classList.toggle('active', t === tab);
+  });
+  if (tab === 'wdr') renderNdWithdraw();
+}
+
+/* Deposit quick amounts */
+function ndDeposit(amt) {
+  W.usdt += amt;
+  refreshWallet();
+  syncNdWallet();
+  addTx('dep', 'Deposit USDT', amt);
+  pushNotif('deposit', 'Deposit Received',
+    usd(amt) + ' USDT has been added to your wallet balance.');
+  renderTxList();
+  const r = $$('ndDepResult');
+  r.textContent = '+' + usd(amt) + ' USDT added to your wallet!';
+  r.className = 'nd-dep-result ok';
+  r.style.display = 'block';
+  setTimeout(() => { r.style.display = 'none'; }, 3000);
+}
+
+/* Deposit custom amount */
+function ndDepositCustom() {
+  const inp = $$('ndDepAmt');
+  const amt = parseFloat(inp.value) || 0;
+  const r = $$('ndDepResult');
+  if (amt < 1) {
+    r.textContent = 'Minimum deposit is $1.00';
+    r.className = 'nd-dep-result er';
+    r.style.display = 'block';
+    return;
+  }
+  ndDeposit(amt);
+  inp.value = '';
+}
+
+/* Render inline withdraw panel */
+function renderNdWithdraw() {
+  const el = $$('ndWdInline');
+  const isThu = new Date().getDay() === 4;
+  const rem   = Math.max(0, WD_MAX - W.dailyOut);
+  const pct   = Math.min(100, (W.dailyOut / WD_MAX) * 100);
+  const today = new Date();
+  const dTo   = ((4 - today.getDay() + 7) % 7) || 7;
+  const nextT = new Date(today); nextT.setDate(today.getDate() + dTo);
+
+  if (!isThu) {
+    el.innerHTML = '<div class="nd-wd-locked">' +
+      '<div class="nd-wd-lock-ico">🔒</div>' +
+      '<div class="nd-wd-lock-ttl">Withdrawals Locked</div>' +
+      '<div class="nd-wd-lock-sub">Withdrawals are available on <strong style="color:var(--text)">Thursdays only</strong> to protect all marketplace participants.</div>' +
+      '<span class="nd-wd-next">Next: ' + nextT.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}) + '</span>' +
+      '</div>';
+    return;
+  }
+
+  el.innerHTML =
+    '<div class="nd-wd-lbar">' +
+      '<div class="nd-wd-lh"><span>Daily Limit Used</span><span>' + usd(W.dailyOut) + ' / ' + usd(WD_MAX) + '</span></div>' +
+      '<div class="nd-wd-tr"><div class="nd-wd-fl" style="width:' + pct + '%"></div></div>' +
+    '</div>' +
+    '<div class="nd-wd-brow">' +
+      '<div class="nd-wd-bc"><div class="nd-wd-bl">Available</div><div class="nd-wd-bv" style="color:var(--green)">' + usd(W.usdt) + '</div></div>' +
+      '<div class="nd-wd-bc"><div class="nd-wd-bl">Remaining Limit</div><div class="nd-wd-bv" style="color:var(--blue)">' + usd(rem) + '</div></div>' +
+    '</div>' +
+    '<div class="nd-wd-inp-wrap">' +
+      '<span class="cur">$</span>' +
+      '<input class="nd-wd-inp" id="ndWdAmt" type="number" min="' + WD_MIN + '" max="' + Math.min(rem, W.usdt) + '" step="1" placeholder="0.00" oninput="onNdWdInp()">' +
+    '</div>' +
+    '<div class="nd-wd-pre">' +
+      [10,50,100,250,500].filter(a => a <= Math.min(rem, W.usdt))
+        .map(a => '<button class="ndwp" onclick="setNdWd(' + a + ',this)">' + usd(a) + '</button>')
+        .join('') +
+    '</div>' +
+    '<div class="nd-wd-err" id="ndWdErr"></div>' +
+    '<button class="btn-nd-wd" id="btnNdWd" disabled onclick="confirmNdWd()">↑ Withdraw USDT</button>' +
+    '<p style="font-size:.68rem;color:var(--text3);text-align:center;margin-top:4px">Min ' + usd(WD_MIN) + ' · Max ' + usd(Math.min(rem, W.usdt)) + ' today</p>';
+}
+
+function setNdWd(v, el2) {
+  $$('ndWdAmt').value = v;
+  document.querySelectorAll('.ndwp').forEach(b => b.classList.remove('on'));
+  el2.classList.add('on');
+  onNdWdInp();
+}
+
+function onNdWdInp() {
+  const amt = parseFloat($$('ndWdAmt') ? $$('ndWdAmt').value : 0) || 0;
+  const rem = Math.max(0, WD_MAX - W.dailyOut);
+  const err = $$('ndWdErr');
+  const btn = $$('btnNdWd');
+  let msg = '';
+  if (amt < WD_MIN)      msg = 'Minimum is ' + usd(WD_MIN);
+  else if (amt > W.usdt) msg = 'Insufficient balance';
+  else if (amt > rem)    msg = 'Daily limit reached. Max: ' + usd(rem);
+  if (err) { err.textContent = msg; err.style.display = msg ? 'block' : 'none'; }
+  if (btn) btn.disabled = !!msg || amt <= 0;
+}
+
+function confirmNdWd() {
+  const amt = parseFloat($$('ndWdAmt') ? $$('ndWdAmt').value : 0) || 0;
+  const rem = Math.max(0, WD_MAX - W.dailyOut);
+  if (amt < WD_MIN || amt > Math.min(rem, W.usdt)) return;
+  W.usdt -= amt;
+  W.dailyOut += amt;
+  refreshWallet();
+  syncNdWallet();
+  addTx('wdr', 'Withdrawal to Telegram Wallet', amt);
+  pushNotif('withdraw', 'Withdrawal Approved',
+    usd(amt) + ' USDT withdrawal approved and sent to your Telegram Wallet.');
+  renderTxList();
+  const wdId = 'WD-' + Date.now();
+  $$('ndWdInline').innerHTML =
+    '<div class="nd-wd-success">' +
+      '<div class="si">✅</div>' +
+      '<h4>Withdrawal Submitted</h4>' +
+      '<p>' + usd(amt) + ' USDT sent to your Telegram Wallet.<br>Processing: 1-3 hours.</p>' +
+      '<div class="nd-wd-id">' + wdId + '</div><br>' +
+      '<button class="btn btn-p" style="margin:10px auto 0;font-size:.78rem;padding:6px 14px" ' +
+        'onclick="renderNdWithdraw()">New Withdrawal</button>' +
+    '</div>';
+}
+
+
+/* ════════════════════════════════════════════════════════════
+   WALLET MODAL   -  dedicated financial control center
+════════════════════════════════════════════════════════════ */
+
+/* Open / close */
+function openWltModal(tab) {
+  tab = tab || 'dep';
+  renderWltBalances();
+  wltTab(tab);
+  document.getElementById('wltModal').classList.add('open');
+}
+function closeWltModal() {
+  document.getElementById('wltModal').classList.remove('open');
+}
+
+/* Render balance cards inside modal */
+function renderWltBalances() {
+  var hdrBal = document.getElementById('wltHdrBal');
+  var wltU   = document.getElementById('wltUsdt');
+  var wltE   = document.getElementById('wltEscrow');
+  var wltT   = document.getElementById('wltTotal');
+  var wltS   = document.getElementById('wltUsdtSub');
+  if (hdrBal) hdrBal.textContent = usd(W.usdt);
+  if (wltU)   wltU.textContent   = usd(W.usdt);
+  if (wltE)   wltE.textContent   = usd(W.escrow);
+  if (wltT)   wltT.textContent   = usd(W.usdt + W.escrow);
+  if (wltS) {
+    var rem = Math.max(0, WD_MAX - W.dailyOut);
+    wltS.textContent = usd(rem) + ' withdraw limit left today';
+  }
+}
+
+/* Switch tabs */
+function wltTab(name) {
+  ['dep','wdr','esc','hist'].forEach(function(t) {
+    var tabBtn   = document.getElementById('wtab-' + t);
+    var tabPanel = document.getElementById('wpanel-' + t);
+    if (tabBtn)   tabBtn.classList.toggle('active',   t === name);
+    if (tabPanel) tabPanel.classList.toggle('active', t === name);
+  });
+  if (name === 'wdr')  renderWltWithdraw();
+  if (name === 'esc')  renderWltEscrow();
+  if (name === 'hist') renderWltHistory();
+}
+
+/* ── DEPOSIT ── */
+function wltDeposit(amt) {
+  W.usdt += amt;
+  refreshWallet();
+  renderWltBalances();
+  addTx('dep', 'Deposit USDT', amt);
+  pushNotif('deposit', 'Deposit Received', usd(amt) + ' USDT added to your wallet.');
+  renderTxList();
+  syncNdWallet();
+  var fb = document.getElementById('wltDepFeedback');
+  if (fb) {
+    fb.textContent = '+' + usd(amt) + ' USDT added successfully!';
+    fb.className = 'wlt-feedback ok';
+    fb.style.display = 'block';
+    setTimeout(function() { fb.style.display = 'none'; }, 3000);
+  }
+}
+
+function wltDepositCustom() {
+  var inp = document.getElementById('wltDepAmt');
+  var amt = parseFloat(inp ? inp.value : 0) || 0;
+  var fb  = document.getElementById('wltDepFeedback');
+  if (amt < 1) {
+    if (fb) { fb.textContent = 'Minimum deposit is $1.00'; fb.className = 'wlt-feedback er'; fb.style.display = 'block'; }
+    return;
+  }
+  wltDeposit(amt);
+  if (inp) inp.value = '';
+}
+
+/* ── WITHDRAW ── */
+function renderWltWithdraw() {
+  var el = document.getElementById('wltWdrContent');
+  if (!el) return;
+  var isThu  = new Date().getDay() === 4;
+  var rem    = Math.max(0, WD_MAX - W.dailyOut);
+  var pct    = Math.min(100, (W.dailyOut / WD_MAX) * 100);
+  var today  = new Date();
+  var dTo    = ((4 - today.getDay() + 7) % 7) || 7;
+  var nextT  = new Date(today);
+  nextT.setDate(today.getDate() + dTo);
+
+  /* Always show the rules box */
+  var rulesHtml =
+    '<div class="wlt-rule-box">' +
+    '  <div class="wlt-rule-title">Withdrawal Rules</div>' +
+    '  <div class="wlt-rule-item"><span class="wlt-rdot"></span>Available on <strong>Thursdays only</strong></div>' +
+    '  <div class="wlt-rule-item"><span class="wlt-rdot"></span>Minimum per day: <strong>' + usd(WD_MIN) + '</strong></div>' +
+    '  <div class="wlt-rule-item"><span class="wlt-rdot"></span>Maximum per day: <strong>' + usd(WD_MAX) + '</strong></div>' +
+    '  <div class="wlt-rule-item"><span class="wlt-rdot"></span>Sent to your <strong>Telegram Wallet</strong></div>' +
+    '</div>';
+
+  if (!isThu) {
+    el.innerHTML = rulesHtml +
+      '<div class="wlt-wd-locked">' +
+      '  <div class="wlt-wd-lock-ico">🔒</div>' +
+      '  <div class="wlt-wd-lock-h">Withdrawals Locked</div>' +
+      '  <div class="wlt-wd-lock-sub">Withdrawals are processed on <strong style="color:var(--text)">Thursdays only</strong> to protect marketplace participants.</div>' +
+      '  <span class="wlt-wd-next-date">Next window: ' + nextT.toLocaleDateString([], {weekday:'long', month:'short', day:'numeric'}) + '</span>' +
+      '</div>';
+    return;
+  }
+
+  var presetsHtml = [10,50,100,250,500]
+    .filter(function(a) { return a <= Math.min(rem, W.usdt); })
+    .map(function(a) { return '<button class="wlt-wp" onclick="wltWdPreset(' + a + ',this)">' + usd(a) + '</button>'; })
+    .join('');
+
+  el.innerHTML = rulesHtml +
+    '<div class="wlt-limit-bar">' +
+    '  <div class="wlt-limit-head"><span>Daily Limit Used</span><span>' + usd(W.dailyOut) + ' / ' + usd(WD_MAX) + '</span></div>' +
+    '  <div class="wlt-limit-track"><div class="wlt-limit-fill" style="width:' + pct + '%"></div></div>' +
+    '</div>' +
+    '<div class="wlt-brow">' +
+    '  <div class="wlt-bc"><div class="wlt-bl">Available Balance</div><div class="wlt-bv" style="color:var(--green)">' + usd(W.usdt) + '</div></div>' +
+    '  <div class="wlt-bc"><div class="wlt-bl">Remaining Limit</div><div class="wlt-bv" style="color:var(--blue)">' + usd(rem) + '</div></div>' +
+    '</div>' +
+    '<div class="wlt-wd-inp-wrap">' +
+    '  <span class="cur">$</span>' +
+    '  <input class="wlt-wd-inp" id="wltWdAmt" type="number" min="' + WD_MIN + '" max="' + Math.min(rem, W.usdt) + '" step="1" placeholder="0.00" oninput="onWltWdInput()">' +
+    '</div>' +
+    '<div class="wlt-wd-presets">' + presetsHtml + '</div>' +
+    '<div class="wlt-wd-err" id="wltWdErr"></div>' +
+    '<button class="btn-wlt-wd" id="btnWltWd" disabled onclick="confirmWltWd()">' +
+    '  <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16V8M8 10l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+    '  Withdraw USDT' +
+    '</button>' +
+    '<p style="font-size:.69rem;color:var(--text3);text-align:center;margin-top:6px">Min ' + usd(WD_MIN) + ' · Max ' + usd(Math.min(rem, W.usdt)) + ' today</p>';
+}
+
+function wltWdPreset(v, el2) {
+  var inp = document.getElementById('wltWdAmt');
+  if (inp) inp.value = v;
+  document.querySelectorAll('.wlt-wp').forEach(function(b) { b.classList.remove('on'); });
+  if (el2) el2.classList.add('on');
+  onWltWdInput();
+}
+
+function onWltWdInput() {
+  var inp = document.getElementById('wltWdAmt');
+  var btn = document.getElementById('btnWltWd');
+  var err = document.getElementById('wltWdErr');
+  var amt = parseFloat(inp ? inp.value : 0) || 0;
+  var rem = Math.max(0, WD_MAX - W.dailyOut);
+  var msg = '';
+  if      (amt < WD_MIN)      msg = 'Minimum is ' + usd(WD_MIN);
+  else if (amt > W.usdt)      msg = 'Insufficient balance';
+  else if (amt > rem)         msg = 'Daily limit reached. Remaining: ' + usd(rem);
+  if (err) { err.textContent = msg; }
+  if (btn) btn.disabled = (!!msg || amt <= 0);
+}
+
+function confirmWltWd() {
+  var inp = document.getElementById('wltWdAmt');
+  var amt = parseFloat(inp ? inp.value : 0) || 0;
+  var rem = Math.max(0, WD_MAX - W.dailyOut);
+  if (amt < WD_MIN || amt > Math.min(rem, W.usdt)) return;
+  W.usdt    -= amt;
+  W.dailyOut += amt;
+  var wdId = 'WD-' + Date.now();
+  refreshWallet();
+  renderWltBalances();
+  addTx('wdr', 'Withdrawal to Telegram Wallet', amt);
+  pushNotif('withdraw', 'Withdrawal Approved', usd(amt) + ' USDT sent to your Telegram Wallet.');
+  renderTxList();
+  syncNdWallet();
+  var el = document.getElementById('wltWdrContent');
+  if (el) {
+    el.innerHTML =
+      '<div class="wlt-wd-success">' +
+      '  <div class="wlt-wd-sico">✅</div>' +
+      '  <h3>Withdrawal Submitted</h3>' +
+      '  <p>' + usd(amt) + ' USDT sent to your Telegram Wallet.<br>Processing time: 1-3 hours.</p>' +
+      '  <div class="wlt-wd-id">' + wdId + '</div><br>' +
+      '  <button class="btn btn-p" style="margin:10px auto 0;font-size:.8rem;padding:7px 18px" onclick="renderWltWithdraw()">New Withdrawal</button>' +
+      '</div>';
+  }
+}
+
+/* ── ESCROW ── */
+function renderWltEscrow() {
+  var el = document.getElementById('wltEscList');
+  if (!el) return;
+  var active = W.escrows.filter(function(e) { return !e.settled; });
+  if (!active.length) {
+    el.innerHTML = '<div class="wlt-esc-empty">No active escrow positions.</div>';
+    return;
+  }
+  var now = Date.now();
+  el.innerHTML = active.map(function(e) {
+    var ms = Math.max(0, e.releaseAt - now);
+    var h  = Math.floor(ms / 3600000);
+    var mn = Math.floor((ms % 3600000) / 60000);
+    return '<div class="wlt-esc-item">' +
+      '<div class="wlt-esc-ico">' + (e.emoji || '📡') + '</div>' +
+      '<div class="wlt-esc-info">' +
+        '<div class="wlt-esc-nm">' + esc(e.name) + '</div>' +
+        '<div class="wlt-esc-meta">Total: ' + usd(e.total) + ' &bull; Fee: ' + usd(e.fee) + '</div>' +
+      '</div>' +
+      '<div class="wlt-esc-timer">' +
+        '<div class="wlt-esc-countdown">' + h + 'h ' + mn + 'm</div>' +
+        '<small>until release</small>' +
+      '</div>' +
+      '</div>';
+  }).join('');
+}
+
+/* ── HISTORY ── */
+function renderWltHistory() {
+  var el    = document.getElementById('wltHistList');
+  var cntEl = document.getElementById('wltHistCount');
+  if (!el) return;
+  if (cntEl) cntEl.textContent = ndTxLog.length + ' record' + (ndTxLog.length !== 1 ? 's' : '');
+  if (!ndTxLog.length) {
+    el.innerHTML = '<div class="wlt-hist-empty">No transactions yet. Deposits and withdrawals will appear here.</div>';
+    return;
+  }
+  var icons = { dep:'💵', wdr:'↑', esc:'🔒', sett:'✓' };
+  el.innerHTML = ndTxLog.map(function(tx) {
+    var t    = tx.time;
+    var tStr = t.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) +
+               ' &bull; ' + t.toLocaleDateString([], {month:'short', day:'numeric'});
+    var cls  = (tx.type === 'dep' || tx.type === 'sett') ? 'pos' : (tx.type === 'esc' ? 'lock' : 'neg');
+    var sign = (tx.type === 'dep' || tx.type === 'sett') ? '+' : (tx.type === 'esc' ? '~' : '-');
+    return '<div class="wlt-hist-item">' +
+      '<div class="wlt-hist-ico ' + tx.type + '">' + (icons[tx.type] || '·') + '</div>' +
+      '<div class="wlt-hist-info">' +
+        '<div class="wlt-hist-label">' + esc(tx.label) + '</div>' +
+        '<div class="wlt-hist-time">' + tStr + '</div>' +
+      '</div>' +
+      '<div class="wlt-hist-amt ' + cls + '">' + sign + usd(tx.amt) + '</div>' +
+      '</div>';
+  }).join('');
+}
+
+/* Repurpose old openWdModal to open the wallet modal on withdraw tab */
+function openWdModal() {
+  openWltModal('wdr');
+}
+
+</script>
+
+<!-- ════════════════════════════════════════════════════════════
+     WALLET MODAL  — all financial operations live here
+════════════════════════════════════════════════════════════ -->
+<div class="wlt-backdrop" id="wltModal">
+  <div class="wlt-modal">
+
+    <!-- Modal header -->
+    <div class="wlt-hdr">
+      <div class="wlt-hdr-title">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><rect x="2" y="5" width="20" height="14" rx="3" stroke="currentColor" stroke-width="2"/><path d="M2 9h20" stroke="currentColor" stroke-width="2"/><circle cx="17" cy="14" r="1.5" fill="currentColor"/></svg>
+        My Wallet
+      </div>
+      <button class="wlt-cls" id="closeWltModal">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <!-- Balance hero strip -->
+    <div class="wlt-balance-strip">
+      <div class="wlt-bal-card wlt-bal-usdt">
+        <div class="wlt-bal-label">Available USDT</div>
+        <div class="wlt-bal-amount" id="wltUsdt">$0.00</div>
+        <div class="wlt-bal-sub" id="wltUsdtSub">Ready to use</div>
+      </div>
+      <div class="wlt-bal-card wlt-bal-escrow">
+        <div class="wlt-bal-label">In Escrow</div>
+        <div class="wlt-bal-amount" id="wltEscrow">$0.00</div>
+        <div class="wlt-bal-sub">Locked 24h</div>
+      </div>
+      <div class="wlt-bal-card wlt-bal-total">
+        <div class="wlt-bal-label">Total Portfolio</div>
+        <div class="wlt-bal-amount" id="wltTotal">$0.00</div>
+        <div class="wlt-bal-sub">Available + Escrow</div>
+      </div>
+    </div>
+
+    <!-- Tab bar -->
+    <div class="wlt-tabs">
+      <button class="wlt-tab active" id="wtab-dep"   onclick="wltTab('dep')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 8v8M8 14l4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Deposit
+      </button>
+      <button class="wlt-tab" id="wtab-wdr" onclick="wltTab('wdr')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="2"/><path d="M12 16V8M8 10l4-4 4 4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Withdraw
+      </button>
+      <button class="wlt-tab" id="wtab-esc" onclick="wltTab('esc')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        Escrow
+      </button>
+      <button class="wlt-tab" id="wtab-hist" onclick="wltTab('hist')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M12 8v4l3 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2"/></svg>
+        History
+      </button>
+    </div>
+
+    <!-- Tab content area -->
+    <div class="wlt-body">
+
+      <!-- DEPOSIT TAB -->
+      <div class="wlt-panel active" id="wpanel-dep">
+        <div class="wlt-dep-header">
+          <svg width="32" height="32" viewBox="0 0 32 32" fill="none"><circle cx="16" cy="16" r="16" fill="#26a17b"/><path d="M17.9 17.4v-.1c-.1 0-.7.04-1.9.04-1 0-1.7-.03-2-.04v.1c-3.9-.17-6.8-.85-6.8-1.66 0-.8 2.9-1.49 6.8-1.66v2.64c.25.02.98.06 2 .06 1.2 0 1.8-.05 1.9-.06v-2.64c3.9.17 6.8.86 6.8 1.66 0 .81-2.9 1.49-6.8 1.66zm0-3.45V11.6h5.4V8.2H8.6v3.38h5.4v2.37c-4.4.2-7.7 1.07-7.7 2.12s3.3 1.92 7.7 2.12v7.59h3.9v-7.6c4.4-.2 7.7-1.07 7.7-2.11s-3.3-1.92-7.7-2.12z" fill="white"/></svg>
+          <div>
+            <div class="wlt-dep-title">Deposit USDT</div>
+            <div class="wlt-dep-net">TRC-20 network &middot; Instant confirmation</div>
+          </div>
+        </div>
+
+        <div class="wlt-section-lbl">Quick Add</div>
+        <div class="wlt-qa-grid">
+          <button class="wlt-qa" onclick="wltDeposit(100)">$100</button>
+          <button class="wlt-qa" onclick="wltDeposit(250)">$250</button>
+          <button class="wlt-qa" onclick="wltDeposit(500)">$500</button>
+          <button class="wlt-qa" onclick="wltDeposit(1000)">$1,000</button>
+        </div>
+
+        <div class="wlt-section-lbl">Custom Amount</div>
+        <div class="wlt-inp-row">
+          <span class="wlt-inp-cur">$</span>
+          <input class="wlt-inp" id="wltDepAmt" type="number" min="1" placeholder="Enter amount">
+          <button class="wlt-inp-btn wlt-inp-btn-dep" onclick="wltDepositCustom()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><polyline points="20,6 9,17 4,12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Add
+          </button>
+        </div>
+        <div class="wlt-dep-notice">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4M12 16h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+          Minimum deposit $1.00 USDT. Funds are reflected instantly.
+        </div>
+        <div id="wltDepFeedback" class="wlt-feedback" style="display:none"></div>
+      </div>
+
+      <!-- WITHDRAW TAB -->
+      <div class="wlt-panel" id="wpanel-wdr">
+        <div id="wltWdrContent"></div>
+      </div>
+
+      <!-- ESCROW TAB -->
+      <div class="wlt-panel" id="wpanel-esc">
+        <div class="wlt-section-lbl">Active Escrow Positions</div>
+        <div id="wltEscList" class="wlt-esc-list"></div>
+        <div class="wlt-esc-explainer">
+          <div class="wlt-esc-exp-title">How Escrow Works</div>
+          <div class="wlt-esc-exp-row">
+            <span class="wlt-esc-step">1</span>
+            <span>Funds are locked when you click <strong>Buy Now</strong></span>
+          </div>
+          <div class="wlt-esc-exp-row">
+            <span class="wlt-esc-step">2</span>
+            <span>Seller has 24h to transfer the channel</span>
+          </div>
+          <div class="wlt-esc-exp-row">
+            <span class="wlt-esc-step">3</span>
+            <span><strong>90%</strong> to seller, <strong>10%</strong> platform fee — auto-settled</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div class="wlt-panel" id="wpanel-hist">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
+          <div class="wlt-section-lbl" style="margin-bottom:0">All Transactions</div>
+          <span id="wltHistCount" style="font-size:.7rem;color:var(--text3)">0 records</span>
+        </div>
+        <div id="wltHistList" class="wlt-hist-list"></div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
